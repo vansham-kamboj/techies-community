@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
-import { Html5QrcodeScanner, Html5QrcodeScanType } from "html5-qrcode";
+import { Html5Qrcode } from "html5-qrcode";
 import jsQR from "jsqr";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
@@ -57,6 +57,10 @@ export default function ConnectionsHub() {
   const [selectedExpertise, setSelectedExpertise] = useState("");
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [sortBy, setSortBy] = useState<"newest" | "oldest" | "alphabetical">("newest");
+
+  // Camera Management
+  const [cameras, setCameras] = useState<{id: string, label: string}[]>([]);
+  const [selectedCameraId, setSelectedCameraId] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -168,30 +172,60 @@ export default function ConnectionsHub() {
   }, [scanMessage]);
 
   useEffect(() => {
-    if (!scannerOpen) return;
+    if (!scannerOpen) {
+      setSelectedCameraId(null);
+      return;
+    }
 
-    // Slight delay to allow DOM element to render
+    let html5QrCode: Html5Qrcode | null = null;
+    let isMounted = true;
+
+    const initScanner = async () => {
+      try {
+        const devices = await Html5Qrcode.getCameras();
+        if (devices && devices.length > 0 && isMounted) {
+          setCameras(devices);
+          
+          let camId = selectedCameraId;
+          if (!camId) {
+             const backCam = devices.find(d => d.label.toLowerCase().includes("back") || d.label.toLowerCase().includes("environment"));
+             camId = backCam ? backCam.id : devices[0].id;
+             setSelectedCameraId(camId);
+          }
+
+          if (camId) {
+            html5QrCode = new Html5Qrcode("qr-reader");
+            await html5QrCode.start(
+              camId,
+              { fps: 10, qrbox: { width: 250, height: 250 } },
+              (decodedText: string) => {
+                handleScanSuccess(decodedText);
+              },
+              (errorMessage: string) => {
+                // ignore
+              }
+            );
+          }
+        }
+      } catch (err) {
+        console.error("Error initializing scanner:", err);
+      }
+    };
+
     const timer = setTimeout(() => {
-      const scanner = new Html5QrcodeScanner(
-        "qr-reader",
-        { fps: 10, qrbox: { width: 250, height: 250 }, supportedScanTypes: [Html5QrcodeScanType.SCAN_TYPE_CAMERA] },
-        false
-      );
-
-      scanner.render((text) => {
-        handleScanSuccess(text);
-        // We do not stop scanner automatically to allow bulk scanning
-      }, () => {
-        // ignore errors during scanning stream
-      });
-
-      return () => {
-        scanner.clear().catch(e => console.error(e));
-      };
+      initScanner();
     }, 100);
 
-    return () => clearTimeout(timer);
-  }, [scannerOpen, handleScanSuccess]);
+    return () => {
+      isMounted = false;
+      clearTimeout(timer);
+      if (html5QrCode && html5QrCode.isScanning) {
+        html5QrCode.stop().then(() => {
+          html5QrCode!.clear();
+        }).catch(e => console.error(e));
+      }
+    };
+  }, [scannerOpen, selectedCameraId, handleScanSuccess]);
 
   // Handle Image Upload Scanning
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -434,6 +468,19 @@ export default function ConnectionsHub() {
                 )}
                 <div id="qr-reader" className="w-full"></div>
               </div>
+
+              {cameras.length > 1 && (
+                 <button 
+                   onClick={() => {
+                     const currentIndex = cameras.findIndex(c => c.id === selectedCameraId);
+                     const nextIndex = (currentIndex + 1) % cameras.length;
+                     setSelectedCameraId(cameras[nextIndex].id);
+                   }}
+                   className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-white/5 border border-white/10 hover:bg-white/10 py-2.5 text-[13px] font-medium transition-colors text-white/80 hover:text-white"
+                 >
+                   <RefreshCw size={14} /> Switch Camera
+                 </button>
+              )}
 
               <div className="flex items-center gap-3 mt-4">
                 <div className="flex-1 h-px bg-white/10" />
