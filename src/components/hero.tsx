@@ -45,7 +45,7 @@ export function Hero() {
       >
         <div>
           <p
-            className="rise font-display font-bold uppercase text-[#5ed29c]"
+            className="rise font-display font-bold uppercase text-[#8b5cf6]"
             style={
               {
                 "--rise-delay": "380ms",
@@ -70,9 +70,8 @@ export function Hero() {
               } as React.CSSProperties
             }
           >
-            Launch your <br className="hidden sm:block" />
-            coding career
-            <span className="text-[#5ed29c]">.</span>
+            Build Beyond <br className="hidden sm:block" />
+            boundaries
           </h1>
 
           <p
@@ -89,10 +88,7 @@ export function Hero() {
               } as React.CSSProperties
             }
           >
-            Master in-demand coding skills with hands-on projects, guided
-            lessons, and real-world mentorship. Whether you&rsquo;re a beginner
-            or looking to upskill, CodeNest helps you go from zero to
-            hire-ready.
+            For dreamers, builders, and innovators who choose to create their own path.
           </p>
         </div>
       </div>

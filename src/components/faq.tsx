@@ -50,7 +50,7 @@ export function Faq() {
           <h2>
             Frequently asked
             <br />
-            questions<span style={{ color: "#5ed29c" }}>.</span>
+            questions<span style={{ color: "#8b5cf6" }}>.</span>
           </h2>
           <p>
             Still stuck? Ask in the open — every question gets answered in the

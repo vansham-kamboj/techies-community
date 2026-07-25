@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 // lucide v1 has no brand glyphs, so these stand in
 import {
   Check,
@@ -38,22 +39,7 @@ type StyleId = (typeof STYLES)[number]["id"];
 
 const MAX_TAGS = 6;
 
-// decorative matrix, not a real QR. seeded so ssr and client agree
-function matrixCells(seed: string) {
-  const cells: boolean[] = [];
-  let h = 2166136261;
-  for (let i = 0; i < seed.length; i++) {
-    h ^= seed.charCodeAt(i);
-    h = Math.imul(h, 16777619);
-  }
-  for (let i = 0; i < 144; i++) {
-    h ^= h << 13;
-    h ^= h >>> 17;
-    h ^= h << 5;
-    cells.push((h & 1) === 1);
-  }
-  return cells;
-}
+// Decorative matrix function removed as we now use real QR codes
 
 export function TechPass() {
   const uid = useId();
@@ -84,16 +70,40 @@ export function TechPass() {
     };
   }, [avatar]);
 
-  const passId = useMemo(() => {
-    let h = 0;
-    for (const c of name + org) h = (h * 31 + c.charCodeAt(0)) % 10000;
-    return `TECH-${String(h).padStart(4, "0")}`;
-  }, [name, org]);
+  const [passId, setPassId] = useState<string>("TECH-...");
+  const [createdAt, setCreatedAt] = useState<string>("");
 
-  const cells = useMemo(
-    () => matrixCells(`${name}|${org}|${whatsapp}`),
-    [name, org, whatsapp],
-  );
+  useEffect(() => {
+    let id = localStorage.getItem("techpassId");
+    if (!id) {
+      id = `TECH-${Math.floor(1000 + Math.random() * 9000)}`;
+      localStorage.setItem("techpassId", id);
+    }
+    setPassId(id);
+
+    let date = localStorage.getItem("techpassCreatedAt");
+    if (!date) {
+      date = new Date().toISOString();
+      localStorage.setItem("techpassCreatedAt", date);
+    }
+    setCreatedAt(date);
+  }, []);
+
+  const techPassData = useMemo(() => {
+    return {
+      techpassId: passId,
+      name: name.trim(),
+      designation: role.trim(),
+      organization: org.trim(),
+      expertise: tags,
+      instagram: instagram.trim(),
+      linkedin: linkedin.trim(),
+      github: github.trim(),
+      whatsapp: whatsapp.replace(/[^0-9+]/g, ''),
+      email: email.trim(),
+      createdAt: createdAt || new Date().toISOString()
+    };
+  }, [passId, name, role, org, tags, instagram, linkedin, github, whatsapp, email, createdAt]);
 
   const issued = useMemo(
     () =>
@@ -357,11 +367,17 @@ export function TechPass() {
                 <span className="tp-issued">Issued: {issued}</span>
               </div>
 
-              <span className="tp-matrix" aria-hidden>
-                {cells.map((on, i) => (
-                  <i key={i} data-on={on} />
-                ))}
-              </span>
+              <div className="tp-qr" style={{ padding: '4px', background: 'white', borderRadius: '6px', flexShrink: 0 }}>
+                {passId !== "TECH-..." && (
+                  <QRCodeSVG 
+                    value={JSON.stringify(techPassData)} 
+                    size={72} 
+                    bgColor="#ffffff" 
+                    fgColor="#000000" 
+                    level="L" 
+                  />
+                )}
+              </div>
             </div>
 
             <div className="tp-footer">

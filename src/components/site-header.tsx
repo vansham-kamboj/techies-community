@@ -3,17 +3,37 @@
 import { useEffect, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 
-const LINKS = ["TechPass", "Events", "Connections Hub", "Contact Us"];
+const LINKS = [
+  { name: "TechPass", href: "/#techpass" },
+  { name: "Events", href: "/#events" },
+  { name: "Connections Hub", href: "/connections" },
+  { name: "Contact Us", href: "/#contact" }
+];
 
 const linkStyle: React.CSSProperties = {
-  fontSize: "17px",
-  fontWeight: 600,
-  letterSpacing: "-0.01em",
+  fontSize: "15px",
+  fontWeight: 400,
+  letterSpacing: "0px",
   whiteSpace: "nowrap",
 };
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 15 || document.documentElement.scrollTop > 15);
+    };
+    // Initialize state on mount
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    window.addEventListener("touchmove", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("touchmove", handleScroll);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -26,43 +46,35 @@ export function SiteHeader() {
     <>
       {/* fixed over every section */}
       <header
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 60,
-          background: "rgba(0, 0, 0, 0.55)",
-          backdropFilter: "blur(14px)",
-          WebkitBackdropFilter: "blur(14px)",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
-        }}
+        className="site-header-fixed"
+        data-scrolled={isScrolled}
       >
         <nav
           className="flex items-center justify-between"
           style={{
-            paddingTop: "28px",
-            paddingBottom: "28px",
+            paddingTop: isScrolled ? "14px" : "22px",
+            paddingBottom: isScrolled ? "14px" : "22px",
             paddingLeft: "clamp(24px, 4vw, 56px)",
             paddingRight: "clamp(24px, 4vw, 56px)",
+            transition: "all 0.3s ease-in-out",
           }}
         >
-          <a href="#" aria-label="Techies Community" className="press shrink-0">
+          <a href="#" aria-label="Techies Community" className="press shrink-0 no-underline">
             <Logo />
           </a>
 
           <ul
             className="hidden items-center md:flex"
-            style={{ gap: "56px", listStyle: "none" }}
+            style={{ gap: "48px", listStyle: "none", margin: 0, padding: 0 }}
           >
             {LINKS.map((link) => (
-              <li key={link}>
+              <li key={link.name}>
                 <a
-                  href="#"
-                  className="press block text-white transition-[color,transform] duration-150 hover:text-white/70"
+                  href={link.href}
+                  className="press block text-white/90 transition-[color,transform] duration-150 hover:text-[#5ed29c] no-underline"
                   style={linkStyle}
                 >
-                  {link}
+                  {link.name}
                 </a>
               </li>
             ))}
@@ -70,8 +82,12 @@ export function SiteHeader() {
 
           <a
             href="#"
-            className="press hidden items-center rounded-full bg-white md:inline-flex"
-            style={{ padding: "4px 4px 4px 18px", gap: "10px" }}
+            className="press hidden items-center rounded-full bg-white md:inline-flex no-underline"
+            style={{
+              padding: "4px 4px 4px 18px",
+              gap: "10px",
+              boxShadow: "inset 0 0 0 1px color-mix(in srgb, #5ed29c 45%, rgba(255, 255, 255, 0.4)), inset 0 1px 2px rgba(255, 255, 255, 0.8), inset 0 -1px 1px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(94, 210, 156, 0.2)",
+            }}
           >
             <span
               style={{ fontSize: "14px", fontWeight: 600, color: "#111318" }}
@@ -110,11 +126,11 @@ export function SiteHeader() {
         inert={!open}
         aria-hidden={!open}
         data-open={open}
-        className="invisible fixed inset-0 z-50 bg-[#000000] opacity-0 transition-[opacity,visibility] duration-200 data-[open=true]:visible data-[open=true]:opacity-100 md:hidden"
+        className="invisible fixed inset-0 z-50 bg-[#0a0816] opacity-0 transition-[opacity,visibility] duration-200 data-[open=true]:visible data-[open=true]:opacity-100 md:hidden"
       >
         <div
           className="flex items-center justify-between px-6"
-          style={{ paddingTop: "28px", paddingBottom: "28px" }}
+          style={{ paddingTop: "22px", paddingBottom: "22px" }}
         >
           <Logo />
           <button
@@ -127,16 +143,16 @@ export function SiteHeader() {
           </button>
         </div>
 
-        <ul className="mt-10 flex flex-col gap-8 px-6">
+        <ul className="mt-10 flex flex-col gap-7 px-6 list-none p-0">
           {LINKS.map((link) => (
-            <li key={link}>
+            <li key={link.name}>
               <a
-                href="#"
+                href={link.href}
                 onClick={() => setOpen(false)}
-                className="press block text-white transition-colors hover:text-[#5ed29c]"
-                style={{ fontSize: "28px", fontWeight: 700 }}
+                className="press block text-white/90 transition-colors hover:text-[#5ed29c] no-underline"
+                style={{ fontSize: "22px", fontWeight: 400 }}
               >
-                {link}
+                {link.name}
               </a>
             </li>
           ))}
@@ -152,7 +168,7 @@ function Logo() {
       <span
         aria-hidden
         style={{
-          fontSize: "26px",
+          fontSize: "20px",
           fontWeight: 800,
           letterSpacing: "-0.04em",
           color: "#fff",
@@ -162,15 +178,15 @@ function Logo() {
       </span>
       <span
         style={{
-          marginLeft: "10px",
-          fontSize: "27px",
-          fontWeight: 700,
-          letterSpacing: "-0.03em",
+          marginLeft: "8px",
+          fontSize: "21px",
+          fontWeight: 600,
+          letterSpacing: "-0.025em",
           whiteSpace: "nowrap",
         }}
       >
         <span style={{ color: "#ffffff" }}>Techies</span>
-        <span style={{ color: "#98a2b3" }}>Community</span>
+        <span style={{ color: "#98a2b3", fontWeight: 400, marginLeft: "4px" }}>Community</span>
       </span>
     </span>
   );

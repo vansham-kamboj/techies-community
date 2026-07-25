@@ -59,7 +59,7 @@ export function BuildSection() {
 
     // no scroll-jacking on touch or for reduced-motion users
     const optOut = window.matchMedia(
-      "(prefers-reduced-motion: reduce), (max-width: 640px)",
+      "(prefers-reduced-motion: reduce), (max-width: 1024px)",
     );
     if (optOut.matches) {
       o.dataset.reduced = "true";
@@ -123,7 +123,7 @@ export function BuildSection() {
             Where dreamers, builders &amp; innovators
             <br />
             shape what&rsquo;s next
-            <span style={{ color: "#5ed29c" }}>.</span>
+            <span style={{ color: "#8b5cf6" }}>.</span>
           </h2>
         </div>
 

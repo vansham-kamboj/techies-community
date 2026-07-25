@@ -1,7 +1,7 @@
 import type { CSSProperties } from "react";
 import { LazyVideo } from "@/components/lazy-video";
 
-// palette climbs from near-black toward the accent, one hue per panel
+// palette climbs in solid purplish-blue shades toward the accent
 const PANELS = [
   {
     id: "panel-01",
@@ -9,10 +9,9 @@ const PANELS = [
     label: "Foundation",
     title: "Fast. Powerful. Secure.",
     body: "The groundbreaking Techies Community platform powers a network of fast, efficient, highly-optimized learning paths that get you shipping almost instantly. Accompanied by a best-in-class developer experience and suite of tools, we're the platform of choice for builders ready for what's next.",
-    from: "#0a0d0c",
-    to: "#0f1614",
+    bg: "#100b20",
     fg: "#ffffff",
-    accent: "#7fe3c0",
+    accent: "#a78bfa",
     Icon: Chevrons,
   },
   {
@@ -21,10 +20,9 @@ const PANELS = [
     label: "Scale",
     title: "Infinitely Scalable by Design",
     body: "Techies Community is where big ideas scale with confidence. Whether it's a single project, or launching a fully-customizable curriculum track, we make it easy to scale up — or across — in an interconnected ecosystem.",
-    from: "#0b1f1a",
-    to: "#102b23",
+    bg: "#181133",
     fg: "#ffffff",
-    accent: "#4fd6b0",
+    accent: "#7c3aed",
     Icon: Hexagons,
   },
   {
@@ -33,10 +31,9 @@ const PANELS = [
     label: "Flexibility",
     title: "Customizable Tracks",
     body: "Whatever your goal, Techies Community makes launching your own track more accessible, simpler to customize, smoother to maintain and quicker to bring to market. The programme is anchored by a lightning-fast core curriculum and a universe of specialist paths, all natively connected through shared mentorship.",
-    from: "#113224",
-    to: "#163a2c",
+    bg: "#22164a",
     fg: "#ffffff",
-    accent: "#5ed29c",
+    accent: "#8b5cf6",
     Icon: Petal,
   },
   {
@@ -45,10 +42,9 @@ const PANELS = [
     label: "People",
     title: "Global Community",
     body: "Techies Community is more than just a learning platform. It's a global community of builders, creators, and collaborators, all on a mission to drive the adoption of modern engineering practice. No gatekeepers — just an open ecosystem where knowledge is shared and ideas turn into real-world impact.",
-    from: "#0e3a2f",
-    to: "#0a2b23",
+    bg: "#2d1c63",
     fg: "#ffffff",
-    accent: "#8ff0cd",
+    accent: "#c4b5fd",
     Icon: HalfMoon,
   },
 ];
@@ -83,7 +79,7 @@ export function WhyStack() {
             fontWeight: 700,
             letterSpacing: "0.22em",
             textTransform: "uppercase",
-            color: "#5ed29c",
+            color: "#8b5cf6",
           }}
         >
           Four reasons
@@ -104,7 +100,7 @@ export function WhyStack() {
           Why
           <br />
           Techies Community
-          <span style={{ color: "#5ed29c" }}>.</span>
+          <span style={{ color: "#8b5cf6" }}>.</span>
         </h2>
       </header>
 
@@ -124,26 +120,26 @@ function Panel({
   panel: (typeof PANELS)[number];
   index: number;
 }) {
-  const { id, index, label, title, body, from, to, fg, accent, Icon } = panel;
+  const { id, index, label, title, body, bg, fg, accent, Icon } = panel;
 
   return (
     <article
       id={id}
-      className="why-panel"
+      className={`why-panel ${order === PANELS.length - 1 ? "why-panel--last" : ""}`}
       style={
         {
           "--panel-i": order,
           "--accent": accent,
           position: "sticky",
           top: "var(--stack-top, 0px)",
-          background: `linear-gradient(155deg, ${from} 0%, ${to} 100%)`,
+          background: bg,
           color: fg,
-          borderRadius: "26px 26px 0 0",
-          minHeight: "88vh",
-          overflow: "hidden",
         } as CSSProperties
       }
     >
+      {/* reflecting top highlight border */}
+      <span aria-hidden className="why-reflect-border" />
+
       {/* light source, top right */}
       <span
         aria-hidden
@@ -153,56 +149,28 @@ function Panel({
         }}
       />
 
-      {/* corner cut */}
-      <span
-        aria-hidden
-        style={{
-          position: "absolute",
-          top: 0,
-          right: 0,
-          width: "76px",
-          height: "76px",
-          background: PAGE_BG,
-          clipPath: "polygon(100% 0, 0 0, 100% 100%)",
-          zIndex: 3,
-        }}
-      />
-
       <div className="why-grid">
         <div className="why-left">
-          {/* one row, so both survive in the collapsed tab strip */}
           <a href={`#${id}`} className="why-head">
-            <span className="why-head-main">
-              <span className="why-index" style={{ color: accent }}>
-                {index}
-              </span>
-              <h3
-                style={{
-                  margin: 0,
-                  fontWeight: 700,
-                  textTransform: "uppercase",
-                  fontSize: "clamp(1.25rem, 2.9vw, 2.15rem)",
-                  lineHeight: 1.03,
-                  letterSpacing: "-0.035em",
-                }}
-              >
+            <div className="why-head-main">
+              <span className="why-index">{index}</span>
+              <h3 style={{ margin: 0, fontSize: "clamp(22px, 3vw, 44px)", fontWeight: 500, textTransform: "uppercase", letterSpacing: "-0.01em" }}>
                 {title}
               </h3>
-            </span>
-
-            <span className="why-label">{label}</span>
+            </div>
           </a>
-
+          
           <p className="why-body">{body}</p>
-
-          <div className="why-video">
-            <LazyVideo src={PANEL_VIDEO} />
-            <span aria-hidden className="why-video-tint" />
+          
+          <div style={{ marginTop: "auto", paddingLeft: "clamp(0px, 4.4vw, 68px)", paddingTop: "40px" }}>
+             <svg width="14" height="14" viewBox="0 0 24 24" fill={accent}>
+               <path d="M12 2L22 20H2L12 2Z" />
+             </svg>
           </div>
         </div>
 
         <div className="why-mark">
-          <Icon color={accent} />
+           <Icon color="#000000" />
         </div>
       </div>
     </article>
