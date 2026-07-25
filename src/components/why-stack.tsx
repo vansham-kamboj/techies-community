@@ -7,44 +7,44 @@ const PANELS = [
     id: "panel-01",
     index: "01",
     label: "Foundation",
-    title: "Fast. Powerful. Secure.",
-    body: "The groundbreaking Techies Community platform powers a network of fast, efficient, highly-optimized learning paths that get you shipping almost instantly. Accompanied by a best-in-class developer experience and suite of tools, we're the platform of choice for builders ready for what's next.",
-    bg: "#100b20",
+    title: "Build Beyond Classrooms",
+    body: "Techies helps you learn through real experiences, projects, events, and collaborations that go beyond traditional classroom learning. It's a place to apply your skills, not just study them.",
+    bg: "#05120c",
     fg: "#ffffff",
-    accent: "#a78bfa",
+    accent: "#37b075",
     Icon: Chevrons,
   },
   {
     id: "panel-02",
     index: "02",
     label: "Scale",
-    title: "Infinitely Scalable by Design",
-    body: "Techies Community is where big ideas scale with confidence. Whether it's a single project, or launching a fully-customizable curriculum track, we make it easy to scale up — or across — in an interconnected ecosystem.",
-    bg: "#181133",
+    title: "Learn Future Skills",
+    body: "Explore technologies shaping the future, including AI, automation, web development, startups, design, cybersecurity, and content creation while learning alongside people who share the same ambition.",
+    bg: "#081d13",
     fg: "#ffffff",
-    accent: "#7c3aed",
+    accent: "#4bc089",
     Icon: Hexagons,
   },
   {
     id: "panel-03",
     index: "03",
     label: "Flexibility",
-    title: "Customizable Tracks",
-    body: "Whatever your goal, Techies Community makes launching your own track more accessible, simpler to customize, smoother to maintain and quicker to bring to market. The programme is anchored by a lightning-fast core curriculum and a universe of specialist paths, all natively connected through shared mentorship.",
-    bg: "#22164a",
+    title: "Connect With Builders",
+    body: "Meet students, creators, founders, developers, and innovators who are passionate about building something meaningful. Every event and interaction is an opportunity to collaborate and grow your network.",
+    bg: "#0a2618",
     fg: "#ffffff",
-    accent: "#8b5cf6",
+    accent: "#5ed29c",
     Icon: Petal,
   },
   {
     id: "panel-04",
     index: "04",
     label: "People",
-    title: "Global Community",
-    body: "Techies Community is more than just a learning platform. It's a global community of builders, creators, and collaborators, all on a mission to drive the adoption of modern engineering practice. No gatekeepers — just an open ecosystem where knowledge is shared and ideas turn into real-world impact.",
-    bg: "#2d1c63",
+    title: "Create Real Impact",
+    body: "Techies was started to give students a place where ideas become projects, learning becomes action, and ambitious people find a community that encourages them to build beyond boundaries.",
+    bg: "#0c2e1d",
     fg: "#ffffff",
-    accent: "#c4b5fd",
+    accent: "#7eefbd",
     Icon: HalfMoon,
   },
 ];
@@ -79,7 +79,7 @@ export function WhyStack() {
             fontWeight: 700,
             letterSpacing: "0.22em",
             textTransform: "uppercase",
-            color: "#8b5cf6",
+            color: "#5ed29c",
           }}
         >
           Four reasons
@@ -99,8 +99,7 @@ export function WhyStack() {
         >
           Why
           <br />
-          Techies Community
-          <span style={{ color: "#8b5cf6" }}>.</span>
+          Why Techies Community<span style={{ color: "#5ed29c" }}>.</span>
         </h2>
       </header>
 

@@ -45,7 +45,7 @@ export function Hero() {
       >
         <div>
           <p
-            className="rise font-display font-bold uppercase text-[#8b5cf6]"
+            className="rise font-display font-bold uppercase text-[#5ed29c]"
             style={
               {
                 "--rise-delay": "380ms",
@@ -54,7 +54,7 @@ export function Hero() {
               } as React.CSSProperties
             }
           >
-            Career-Ready Curriculum
+            for the real ones
           </p>
 
           <h1

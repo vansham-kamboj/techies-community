@@ -15,7 +15,11 @@ import {
   Sparkles,
   Upload,
   X,
+  RefreshCw,
+  Image as ImageIcon,
 } from "lucide-react";
+import { toPng } from "html-to-image";
+import { jsPDF } from "jspdf";
 
 const QUICK_TAGS = [
   "AI",
@@ -62,6 +66,7 @@ export function TechPass() {
   const [avatar, setAvatar] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  const cardRef = useRef<HTMLElement>(null);
 
   // revoke blob urls or they leak
   useEffect(() => {
@@ -90,20 +95,26 @@ export function TechPass() {
   }, []);
 
   const techPassData = useMemo(() => {
+    const cleanIg = instagram.trim() === "https://instagram.com" ? "" : instagram.trim();
+    const cleanLi = linkedin.trim() === "https://linkedin.com" ? "" : linkedin.trim();
+    const cleanGh = github.trim() === "https://github.com" ? "" : github.trim();
+
     return {
       techpassId: passId,
       name: name.trim(),
       designation: role.trim(),
       organization: org.trim(),
       expertise: tags,
-      instagram: instagram.trim(),
-      linkedin: linkedin.trim(),
-      github: github.trim(),
+      instagram: cleanIg,
+      linkedin: cleanLi,
+      github: cleanGh,
       whatsapp: whatsapp.replace(/[^0-9+]/g, ''),
       email: email.trim(),
       createdAt: createdAt || new Date().toISOString()
     };
   }, [passId, name, role, org, tags, instagram, linkedin, github, whatsapp, email, createdAt]);
+
+  const isFormValid = !!(techPassData.name && techPassData.designation && techPassData.organization);
 
   const issued = useMemo(
     () =>
@@ -139,8 +150,59 @@ export function TechPass() {
     }
   }
 
+  async function downloadPng() {
+    if (!cardRef.current) return;
+    try {
+      // Small delay to ensure styles/fonts are loaded if needed, 
+      // though html-to-image handles it reasonably well.
+      const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 });
+      const link = document.createElement("a");
+      link.download = `${name.replace(/\s+/g, "_")}_TechPass.png`;
+      link.href = dataUrl;
+      link.click();
+    } catch (err) {
+      console.error("Failed to generate image", err);
+    }
+  }
+
+  async function downloadPdf() {
+    if (!cardRef.current) return;
+    try {
+      const dataUrl = await toPng(cardRef.current, { cacheBust: true, pixelRatio: 2 });
+      const img = new window.Image();
+      img.src = dataUrl;
+      img.onload = () => {
+        const doc = new jsPDF({
+          orientation: img.width > img.height ? "landscape" : "portrait",
+          unit: "px",
+          format: [img.width, img.height],
+        });
+        doc.addImage(dataUrl, "PNG", 0, 0, img.width, img.height);
+        doc.save(`${name.replace(/\s+/g, "_")}_TechPass.pdf`);
+      };
+    } catch (err) {
+      console.error("Failed to generate PDF", err);
+    }
+  }
+
+  function generateNewId() {
+    const id = `TECH-${Math.floor(1000 + Math.random() * 9000)}`;
+    setPassId(id);
+    localStorage.setItem("techpassId", id);
+    const date = new Date().toISOString();
+    setCreatedAt(date);
+    localStorage.setItem("techpassCreatedAt", date);
+  }
+
+  const handleSpotlight = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget;
+    const rect = target.getBoundingClientRect();
+    target.style.setProperty('--x', `${e.clientX - rect.left}px`);
+    target.style.setProperty('--y', `${e.clientY - rect.top}px`);
+  };
+
   return (
-    <section className="tp">
+    <section id="techpass" className="tp">
       <header className="tp-head">
         <span className="tp-pill">
           <Sparkles size={12} /> Your digital identity
@@ -156,12 +218,22 @@ export function TechPass() {
       </header>
 
       <div className="tp-cols">
-        <div className="tp-panel">
+        <div className="tp-panel spotlight-card" onMouseMove={handleSpotlight}>
           <div className="tp-panel-head">
             <h3>
               <Sparkles size={15} /> Identity Configuration
             </h3>
-            <span className="tp-chip">{passId}</span>
+            <span className="tp-chip flex items-center gap-1.5">
+              {passId}
+              <button
+                type="button"
+                onClick={generateNewId}
+                className="hover:text-white transition-colors flex items-center"
+                aria-label="Regenerate ID"
+              >
+                <RefreshCw size={12} />
+              </button>
+            </span>
           </div>
 
           <label className="tp-label">Builder profile avatar</label>
@@ -314,7 +386,7 @@ export function TechPass() {
         <div className="tp-preview">
           <span className="tp-preview-label">● Live card preview</span>
 
-          <article className="tp-card" data-style={style}>
+          <article className="tp-card spotlight-card" data-style={style} ref={cardRef} onMouseMove={handleSpotlight}>
             <div className="tp-card-top">
               <span className="tp-brand">
                 <Shield size={13} /> TECHIES
@@ -368,7 +440,7 @@ export function TechPass() {
               </div>
 
               <div className="tp-qr" style={{ padding: '4px', background: 'white', borderRadius: '6px', flexShrink: 0 }}>
-                {passId !== "TECH-..." && (
+                {passId !== "TECH-..." && isFormValid ? (
                   <QRCodeSVG 
                     value={JSON.stringify(techPassData)} 
                     size={72} 
@@ -376,6 +448,10 @@ export function TechPass() {
                     fgColor="#000000" 
                     level="L" 
                   />
+                ) : (
+                  <div style={{ width: 72, height: 72, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#888', fontSize: '10px', textAlign: 'center' }}>
+                    Required<br/>Fields
+                  </div>
                 )}
               </div>
             </div>
@@ -387,9 +463,13 @@ export function TechPass() {
           </article>
 
           <div className="tp-actions">
-            <button type="button" onClick={() => window.print()}>
+            <button type="button" onClick={downloadPng}>
+              <ImageIcon size={15} />
+              Save PNG
+            </button>
+            <button type="button" onClick={downloadPdf}>
               <Download size={15} />
-              Print / PDF
+              Save PDF
             </button>
             <button type="button" onClick={share}>
               {copied ? <Check size={15} /> : <Share2 size={15} />}

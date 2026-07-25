@@ -5,36 +5,44 @@ import { Plus } from "lucide-react";
 
 const ITEMS = [
   {
-    q: "Who is Techies Community for?",
-    a: "Builders who already start things. Students, self-taught engineers, and early-career developers who want to ship real software with people who will push them. You do not need a degree or a referral — you need something you are working on.",
+    q: "What is Techies Community?",
+    a: "Techies Community is a student-driven community for builders, creators, and innovators who want to learn, collaborate, and build projects in technology, AI, startups, and content creation.",
   },
   {
-    q: "How much does membership cost?",
-    a: "Core membership is free and always will be. Guild infrastructure, mentor hours, and demo day are funded by our partner network, not by members. Optional paid intensives exist, but nothing behind the main door is gated.",
+    q: "Who can join Techies?",
+    a: "Anyone passionate about technology and innovation can join, whether you're a beginner exploring your interests or an experienced builder looking to connect with others.",
   },
   {
-    q: "What is a guild, exactly?",
-    a: "A self-directed pod of five to nine people who own a domain end to end. Guilds set their own cadence, run their own reviews, and answer to the work rather than a syllabus. You join one in your first fortnight.",
+    q: "Do I need coding experience?",
+    a: "Not at all. Many members begin with little or no technical experience. The community welcomes learners at every stage and encourages continuous growth through collaboration.",
   },
   {
-    q: "How much time does it take each week?",
-    a: "Most members spend six to ten hours a week — one sprint session, one architecture review, and their own build time. Sprints run in two-week cycles, and you can pause between cycles without losing your place.",
+    q: "What topics does Techies cover?",
+    a: "We explore coding, AI, automation, web development, cybersecurity, startups, UI/UX, content creation, productivity, and emerging technologies through events and workshops.",
   },
   {
-    q: "Do I need to be an advanced developer?",
-    a: "No, but you do need fundamentals: you should be able to build and deploy something small on your own. Everything above that line we teach through pair-review rather than lectures.",
+    q: "Is there any membership fee?",
+    a: "No. Joining the Techies Community is completely free. Some specialised workshops or premium events may have separate registration fees, but the community itself is open to everyone.",
   },
   {
-    q: "What is a TechPass?",
-    a: "Your portable credential in the network — identity, expertise matrix, and verified builder status in one card. It is generated entirely in your browser; nothing is uploaded to a server.",
+    q: "What kind of events do you organize?",
+    a: "We organize workshops, speaker sessions, networking meetups, hackathon-related events, AI labs, hands-on learning sessions, and community discussions focused on practical skills.",
   },
   {
-    q: "Is the work really open source?",
-    a: "Public by default. Architecture decisions, post-mortems, and templates all live in the shared knowledge base. Members can keep commercial projects private, but the learning artefacts stay open.",
+    q: "Can I become a speaker or mentor?",
+    a: "Absolutely. If you have experience or knowledge you'd like to share, we're always open to collaborating with community members as speakers, mentors, or workshop hosts.",
   },
   {
-    q: "How do I get an invitation?",
-    a: "Claim a TechPass, then bring a project to the next open sprint. There is no application queue and no gatekeeping committee — you are evaluated on what you build once you are inside.",
+    q: "How can I stay updated?",
+    a: "Join our WhatsApp community and follow our social media channels to receive announcements about upcoming events, workshops, collaborations, and opportunities.",
+  },
+  {
+    q: "What is TechPass?",
+    a: "TechPass is your digital community identity card. It showcases your profile, expertise, social links, and contact information, making it easy to connect with other members during events and meetups.",
+  },
+  {
+    q: "Why should I join Techies instead of other communities?",
+    a: "Techies focuses on doing, not just discussing. Our goal is to create an environment where students learn practical skills, build meaningful projects, meet ambitious people, and grow together while choosing a path beyond the ordinary.",
   },
 ];
 
@@ -50,7 +58,7 @@ export function Faq() {
           <h2>
             Frequently asked
             <br />
-            questions<span style={{ color: "#8b5cf6" }}>.</span>
+            questions<span style={{ color: "#5ed29c" }}>.</span>
           </h2>
           <p>
             Still stuck? Ask in the open — every question gets answered in the

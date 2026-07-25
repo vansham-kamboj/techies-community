@@ -4,10 +4,8 @@ import { useEffect, useState } from "react";
 import { ArrowRight, Menu, X } from "lucide-react";
 
 const LINKS = [
-  { name: "TechPass", href: "/#techpass" },
   { name: "Events", href: "/#events" },
-  { name: "Connections Hub", href: "/connections" },
-  { name: "Contact Us", href: "/#contact" }
+  { name: "Connections Hub", href: "/connections" }
 ];
 
 const linkStyle: React.CSSProperties = {
@@ -59,7 +57,7 @@ export function SiteHeader() {
             transition: "all 0.3s ease-in-out",
           }}
         >
-          <a href="#" aria-label="Techies Community" className="press shrink-0 no-underline">
+          <a href="/" aria-label="Techies Community" className="press shrink-0 no-underline">
             <Logo />
           </a>
 
@@ -81,8 +79,8 @@ export function SiteHeader() {
           </ul>
 
           <a
-            href="#"
-            className="press hidden items-center rounded-full bg-white md:inline-flex no-underline"
+            href="/#techpass"
+            className="press hidden items-center rounded-full bg-white md:inline-flex no-underline group transition-all duration-200 hover:scale-[1.03] hover:-translate-y-[2px] hover:bg-[#f1f5f9] hover:shadow-[0_12px_24px_-10px_rgba(37,211,102,0.4)]"
             style={{
               padding: "4px 4px 4px 18px",
               gap: "10px",
@@ -95,15 +93,7 @@ export function SiteHeader() {
               Claim TechPass
             </span>
             <span
-              style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "30px",
-                height: "30px",
-                borderRadius: "50%",
-                background: "#1c1f26",
-              }}
+              className="flex items-center justify-center w-[30px] h-[30px] rounded-full bg-[#1c1f26] shrink-0 transition-transform group-hover:-rotate-[45deg] duration-300"
             >
               <ArrowRight size={14} color="#fff" />
             </span>
@@ -121,42 +111,92 @@ export function SiteHeader() {
         </nav>
       </header>
 
-      {/* kept mounted so it can animate out */}
+      {/* Mobile Menu Overlay */}
       <div
-        inert={!open}
+        className="fixed inset-0 z-[100] md:hidden pointer-events-none"
         aria-hidden={!open}
-        data-open={open}
-        className="invisible fixed inset-0 z-50 bg-[#0a0816] opacity-0 transition-[opacity,visibility] duration-200 data-[open=true]:visible data-[open=true]:opacity-100 md:hidden"
       >
+        {/* Backdrop */}
         <div
-          className="flex items-center justify-between px-6"
-          style={{ paddingTop: "22px", paddingBottom: "22px" }}
+          className={`absolute inset-0 bg-black/60 backdrop-blur-md transition-opacity duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-events-auto ${
+            open ? "opacity-100" : "opacity-0"
+          }`}
+          style={{ visibility: open ? "visible" : "hidden" }}
+          onClick={() => setOpen(false)}
+        />
+        
+        {/* Drawer Panel */}
+        <div
+          className={`absolute top-0 left-0 right-0 bg-[#0a0d0c]/95 backdrop-blur-2xl border-b border-white/10 transition-transform duration-500 ease-[cubic-bezier(0.23,1,0.32,1)] pointer-events-auto overflow-hidden ${
+            open ? "translate-y-0 shadow-[0_40px_80px_rgba(0,0,0,0.6)]" : "-translate-y-full shadow-none"
+          }`}
+          style={{ paddingBottom: "32px", borderBottomLeftRadius: "28px", borderBottomRightRadius: "28px" }}
         >
-          <Logo />
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setOpen(false)}
-            className="press text-white"
-          >
-            <X className="size-6" />
-          </button>
-        </div>
+          {/* Internal Header */}
+          <div className="flex items-center justify-between px-6 pt-5 pb-3">
+            <a href="#" aria-label="Techies Community" onClick={() => setOpen(false)} className="no-underline shrink-0">
+              <Logo />
+            </a>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setOpen(false)}
+              className="press flex items-center justify-center w-10 h-10 rounded-full bg-white/5 text-white/80 hover:bg-white/10 hover:text-white transition-colors border border-white/5"
+            >
+              <X className="size-5" />
+            </button>
+          </div>
 
-        <ul className="mt-10 flex flex-col gap-7 px-6 list-none p-0">
-          {LINKS.map((link) => (
-            <li key={link.name}>
+          {/* Links list */}
+          <nav className="flex flex-col px-5 pt-6 gap-2.5">
+            {LINKS.map((link, i) => (
               <a
+                key={link.name}
                 href={link.href}
                 onClick={() => setOpen(false)}
-                className="press block text-white/90 transition-colors hover:text-[#5ed29c] no-underline"
-                style={{ fontSize: "22px", fontWeight: 400 }}
+                className="press flex items-center justify-between p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.07] text-white transition-all no-underline group border border-white/[0.02] hover:border-white/[0.08]"
+                style={{
+                  opacity: open ? 1 : 0,
+                  transform: open ? "translateY(0)" : "translateY(-15px)",
+                  transition: `all 0.4s cubic-bezier(0.23,1,0.32,1) ${0.1 + (i * 0.05)}s`
+                }}
               >
-                {link.name}
+                <span className="text-[17px] font-medium tracking-tight group-hover:text-[#5ed29c] transition-colors">{link.name}</span>
+                <span className="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-[#5ed29c]/20 transition-colors shadow-sm">
+                  <ArrowRight className="size-4 text-white/40 group-hover:text-[#5ed29c] transition-colors" />
+                </span>
               </a>
-            </li>
-          ))}
-        </ul>
+            ))}
+          </nav>
+          
+          {/* CTA Box */}
+          <div 
+            className="px-5 pt-6 mt-4"
+            style={{
+              opacity: open ? 1 : 0,
+              transform: open ? "translateY(0)" : "translateY(-15px)",
+              transition: `all 0.4s cubic-bezier(0.23,1,0.32,1) ${0.1 + (LINKS.length * 0.05)}s`
+            }}
+          >
+            <div className="p-5 rounded-[24px] bg-gradient-to-br from-[#1a1f1d] to-[#0a0d0c] border border-white/5 shadow-inner">
+              <p className="text-white/60 text-[13.5px] mb-4 leading-relaxed font-medium">Join the most active community of builders and creators.</p>
+              <a
+                href="/#techpass"
+                onClick={() => setOpen(false)}
+                className="press flex items-center justify-center w-full rounded-xl bg-[#5ed29c] hover:bg-[#4bc089] transition-colors text-[#0a0d0c] no-underline shadow-[0_0_20px_rgba(94,210,156,0.25)]"
+                style={{
+                  padding: "14px",
+                  gap: "10px",
+                }}
+              >
+                <span className="text-[15px] font-bold">Claim TechPass</span>
+                <span className="flex items-center justify-center w-7 h-7 rounded-full bg-[#0a0d0c]/15">
+                  <ArrowRight size={14} color="#000" />
+                </span>
+              </a>
+            </div>
+          </div>
+        </div>
       </div>
     </>
   );

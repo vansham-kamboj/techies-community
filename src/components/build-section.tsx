@@ -12,35 +12,35 @@ import agency from "@/assets/build/agency.png";
 
 const CARDS = [
   {
-    title: "Autonomy Protocol",
-    body: "Distributed guild nodes run themselves. Members self-organise into pods, ship on their own cadence, and answer to the work rather than a syllabus.",
-    meta: "Latency <12ms · System OK",
+    title: "AI Agent Lab",
+    body: "A whole series of sessions on AI agents, how to create workflows which help in growing businesses, and help personal repetitive tasks to automate.",
+    meta: "AI & Automation",
     img: autonomy as StaticImageData,
   },
   {
-    title: "Live Build Matrix",
-    body: "Global hackathons and sprints running continuously across time zones, with 42 swarms deployed at any given moment.",
-    meta: "42 swarms active",
+    title: "Startup: Plan It, Live It, Scale It",
+    body: "Covered everything about startups, how to find an idea, how to represent that idea to VCs, planning & funding, scaling, product development, and market strategy.",
+    meta: "Startups",
     img: matrix as StaticImageData,
   },
   {
-    title: "Zero-to-One Architecture",
-    body: "Every member receives access to high-concurrency cloud clusters, mentor code reviews, and direct investor channels.",
-    meta: "v2.6.0",
+    title: "Journey to Placement",
+    body: "Covered everything around placements, how to crack interviews, and how to find jobs.",
+    meta: "Career",
     img: architecture as StaticImageData,
   },
   {
-    title: "100% Open Source",
-    body: "A shared knowledge base where every architecture decision, post-mortem and template stays public by default.",
-    meta: "Shared knowledge base",
+    title: "Freedom to Freelance",
+    body: "Covered everything about freelancing, how to start, the required skills, how to find clients, and how to impress them.",
+    meta: "Freelance",
     img: opensource as StaticImageData,
   },
   {
-    title: "High-Agency Only",
-    body: "No gatekeepers, no passive seats. You arrive with something to build and leave having shipped it with people who pushed you.",
-    meta: "Read the manifesto",
+    title: "Let's Crack Hackathon",
+    body: "Covered everything about hackathons, how to participate, basic skills required, and when to participate.",
+    meta: "Hackathons",
     img: agency as StaticImageData,
-  },
+  }
 ];
 
 // per-frame easing factor for the rail
@@ -57,9 +57,9 @@ export function BuildSection() {
     const t = track.current;
     if (!o || !v || !t) return;
 
-    // no scroll-jacking on touch or for reduced-motion users
+    // no scroll-jacking for reduced-motion users
     const optOut = window.matchMedia(
-      "(prefers-reduced-motion: reduce), (max-width: 1024px)",
+      "(prefers-reduced-motion: reduce)"
     );
     if (optOut.matches) {
       o.dataset.reduced = "true";
@@ -114,7 +114,7 @@ export function BuildSection() {
   }, []);
 
   return (
-    <section className="build" ref={outer}>
+    <section id="events" className="build" ref={outer}>
       {/* pinned while the rail pans */}
       <div className="build-pin">
         <div className="build-head">
@@ -123,7 +123,7 @@ export function BuildSection() {
             Where dreamers, builders &amp; innovators
             <br />
             shape what&rsquo;s next
-            <span style={{ color: "#8b5cf6" }}>.</span>
+            <span style={{ color: "#5ed29c" }}>.</span>
           </h2>
         </div>
 

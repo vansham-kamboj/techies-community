@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useEffect, useState, useMemo, useRef, useCallback } from "react";
-import { Html5QrcodeScanner, Html5QrcodeScanType, Html5Qrcode } from "html5-qrcode";
+import { Html5QrcodeScanner, Html5QrcodeScanType } from "html5-qrcode";
+import jsQR from "jsqr";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { SiteHeader } from "../../components/site-header";
@@ -22,7 +23,12 @@ import {
   CheckCircle2,
   X,
   ImageUp,
-  ScanLine
+  ScanLine,
+  Code2,
+  Mail,
+  RefreshCw,
+  MessageCircle,
+  UserPlus
 } from "lucide-react";
 
 interface TechPassData {
@@ -95,6 +101,19 @@ export default function ConnectionsHub() {
     }
   }, [connections, isClient]);
 
+  const saveContact = (conn: TechPassData) => {
+    const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${conn.name}\nORG:${conn.organization || ''}\nTITLE:${conn.designation || ''}\nTEL;TYPE=CELL:${conn.whatsapp || ''}\nEMAIL:${conn.email || ''}\nEND:VCARD`;
+    const blob = new Blob([vcard], { type: 'text/vcard' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `${conn.name.replace(/\s+/g, '_')}.vcf`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const addConnection = (data: TechPassData) => {
     setConnections(prev => {
       if (prev.some(c => c.techpassId === data.techpassId)) {
@@ -105,6 +124,9 @@ export default function ConnectionsHub() {
   };
 
   const handleScanSuccess = React.useCallback((decodedText: string) => {
+    if (typeof navigator !== 'undefined' && navigator.vibrate) {
+      navigator.vibrate([100, 50, 100]);
+    }
     try {
       // Check for legacy
       if (decodedText.startsWith("https://wa.me/")) {
@@ -139,6 +161,13 @@ export default function ConnectionsHub() {
   }, []);
 
   useEffect(() => {
+    if (scanMessage) {
+      const t = setTimeout(() => setScanMessage(null), 3000);
+      return () => clearTimeout(t);
+    }
+  }, [scanMessage]);
+
+  useEffect(() => {
     if (!scannerOpen) return;
 
     // Slight delay to allow DOM element to render
@@ -165,17 +194,34 @@ export default function ConnectionsHub() {
   }, [scannerOpen, handleScanSuccess]);
 
   // Handle Image Upload Scanning
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files.length > 0) {
       const file = e.target.files[0];
-      const html5QrCode = new Html5Qrcode("qr-reader-hidden");
-      try {
-        const decodedText = await html5QrCode.scanFile(file, true);
-        handleScanSuccess(decodedText);
-      } catch (err) {
-        setScanMessage({ type: 'error', text: "Could not read QR code from image." });
-      }
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const context = canvas.getContext("2d");
+          if (!context) return;
+          canvas.width = img.width;
+          canvas.height = img.height;
+          context.drawImage(img, 0, 0, img.width, img.height);
+          const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, imageData.width, imageData.height, {
+            inversionAttempts: "dontInvert"
+          });
+          if (code) {
+            handleScanSuccess(code.data);
+          } else {
+            setScanMessage({ type: 'error', text: "No QR code found. Please ensure the code is clear." });
+          }
+        };
+        img.src = event.target?.result as string;
+      };
+      reader.readAsDataURL(file);
     }
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
   // Analytics
@@ -310,10 +356,17 @@ export default function ConnectionsHub() {
     }
   };
 
-  if (!isClient) return <div className="p-8 text-center bg-[#000000] text-white min-h-screen">Loading Connections Hub...</div>;
+  if (!isClient) return <div className="p-8 text-center bg-[#0a0a0a] text-white min-h-screen">Loading Connections Hub...</div>;
+
+  const handleSpotlight = (e: React.MouseEvent<HTMLElement>) => {
+    const target = e.currentTarget;
+    const rect = target.getBoundingClientRect();
+    target.style.setProperty('--x', `${e.clientX - rect.left}px`);
+    target.style.setProperty('--y', `${e.clientY - rect.top}px`);
+  };
 
   return (
-    <div className="min-h-screen bg-[#000000] text-white">
+    <div className="min-h-screen bg-[#0a0a0a] text-white">
       <SiteHeader />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pb-20 pt-[120px]">
@@ -328,9 +381,10 @@ export default function ConnectionsHub() {
           <div className="hidden md:flex gap-4">
             <button
               onClick={() => setScannerOpen(true)}
-              className="press flex items-center rounded-[12.8px] bg-white py-1.5 pl-4 pr-1.5 gap-2.5 text-black"
+              onMouseMove={handleSpotlight}
+              className="spotlight-item press flex items-center rounded-[12.8px] bg-white py-1.5 pl-4 pr-1.5 gap-2.5 text-black hover:bg-[#e2e8f0] cursor-pointer transition-colors"
             >
-              <span className="text-sm font-medium">Scan TechPass</span>
+              <span className="text-sm font-medium relative z-10">Scan TechPass</span>
               <span className="flex items-center justify-center w-[30px] h-[30px] rounded-[9.6px] bg-[#1c1f26]">
                 <Camera size={14} color="#fff" />
               </span>
@@ -396,18 +450,13 @@ export default function ConnectionsHub() {
               />
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="press w-full flex items-center justify-center rounded-[12.8px] bg-white/[0.04] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] px-4 py-2.5 gap-2 text-white/80 hover:text-white transition-colors mt-4"
+                className="press w-full flex items-center justify-center rounded-[12.8px] bg-white/[0.04] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] px-4 py-2.5 gap-2 text-white/80 hover:bg-white/[0.08] hover:text-white cursor-pointer transition-colors mt-4"
               >
                 <ImageUp size={15} />
                 <span className="text-sm font-medium">Upload QR image instead</span>
               </button>
 
-              {scanMessage && (
-                <div className={`mt-4 p-3.5 rounded-[12.8px] flex items-center gap-2 ${scanMessage.type === 'success' ? 'bg-[#5ed29c]/10 text-[#5ed29c] shadow-[inset_0_0_0_1px_rgba(94,210,156,0.2)]' : 'bg-white/[0.06] text-white/85 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.16)]'}`}>
-                  {scanMessage.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
-                  <span className="text-sm font-medium">{scanMessage.text}</span>
-                </div>
-              )}
+              {/* Notifications have been moved to a fixed global toast */}
 
               <p className="flex items-center gap-1.5 justify-center mt-4 text-white/30 text-[12px]">
                 <ScanLine size={12} /> Scans stay open — keep going to add multiple contacts
@@ -415,23 +464,23 @@ export default function ConnectionsHub() {
             </div>
           </div>
         </div>
-        <div id="qr-reader-hidden" className="hidden"></div>
+        <div id="qr-reader-hidden" className="hidden" aria-hidden="true"></div>
 
         {/* Dashboard Stats */}
         <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          <div className="rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]">
+          <div onMouseMove={handleSpotlight} className="spotlight-card rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]">
             <p className="flex items-center gap-2 mb-2 font-display text-[11px] uppercase tracking-[0.2em] opacity-50"><Users size={12} /> Total</p>
             <p className="text-3xl font-medium mt-1 text-white">{stats.total}</p>
           </div>
-          <div className="rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]" style={{ ['--rise-delay' as string]: '40ms' }}>
+          <div onMouseMove={handleSpotlight} className="spotlight-card rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]" style={{ ['--rise-delay' as string]: '40ms' }}>
             <p className="flex items-center gap-2 mb-2 font-display text-[11px] uppercase tracking-[0.2em] opacity-50"><Building size={12} /> Orgs</p>
             <p className="text-3xl font-medium mt-1 text-white">{stats.uniqueOrgs}</p>
           </div>
-          <div className="rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]" style={{ ['--rise-delay' as string]: '80ms' }}>
+          <div onMouseMove={handleSpotlight} className="spotlight-card rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]" style={{ ['--rise-delay' as string]: '80ms' }}>
             <p className="flex items-center gap-2 mb-2 font-display text-[11px] uppercase tracking-[0.2em] opacity-50"><Camera size={12} /> Scans Today</p>
             <p className="text-3xl font-medium mt-1 text-[#5ed29c]">{stats.scansToday}</p>
           </div>
-          <div className="rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]" style={{ ['--rise-delay' as string]: '120ms' }}>
+          <div onMouseMove={handleSpotlight} className="spotlight-card rise bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] p-5 rounded-[16px]" style={{ ['--rise-delay' as string]: '120ms' }}>
             <p className="flex items-center gap-2 mb-2 font-display text-[11px] uppercase tracking-[0.2em] opacity-50"><Briefcase size={12} /> Top Skills</p>
             <div className="flex gap-2 mt-3 flex-wrap">
               {stats.commonExp.length > 0 ? stats.commonExp.map(e => (
@@ -442,7 +491,7 @@ export default function ConnectionsHub() {
         </section>
 
         {/* Controls & Table */}
-        <section className="bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] rounded-[22.4px] overflow-hidden">
+        <section onMouseMove={handleSpotlight} className="spotlight-item bg-white/[0.04] backdrop-blur-[4px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1),0_30px_70px_-20px_rgba(0,0,0,0.9)] rounded-[22.4px] overflow-hidden">
           <div className="p-5 flex flex-col sm:flex-row gap-4 justify-between items-center shadow-[inset_0_-1px_0_rgba(255,255,255,0.1)] bg-white/[0.02]">
             <div className="flex-1 w-full relative">
               <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-white/40" size={16} />
@@ -555,20 +604,43 @@ export default function ConnectionsHub() {
                       <td className="p-5">
                         <div className="flex items-center gap-2">
                           {c.whatsapp && (
-                            <button
-                              onClick={() => {
-                                navigator.clipboard.writeText(c.whatsapp);
-                                alert("Copied WhatsApp number!");
-                              }}
-                              className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-[#5ed29c]/10 text-[#5ed29c]"
-                              title="Copy WhatsApp"
-                            >
-                              <Copy size={14} />
-                            </button>
+                            <>
+                              <a
+                                href={`https://wa.me/${c.whatsapp.replace(/\D/g, '')}`}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-[#25D366]/20 text-[#25D366] hover:bg-[#25D366]/30 transition-colors"
+                                title="Open WhatsApp"
+                              >
+                                <MessageCircle size={14} />
+                              </a>
+                              <button
+                                onClick={() => saveContact(c)}
+                                className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-white/10 text-white hover:bg-white/20 transition-colors"
+                                title="Save Contact"
+                              >
+                                <UserPlus size={14} />
+                              </button>
+                            </>
                           )}
                           {c.linkedin && (
-                            <a href={c.linkedin} target="_blank" rel="noreferrer" className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-white/5 hover:bg-white/10 text-white transition-colors" title="LinkedIn">
+                            <a href={c.linkedin} target="_blank" rel="noreferrer" className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-[#0a66c2]/20 text-[#0a66c2] hover:bg-[#0a66c2]/30 transition-colors" title="LinkedIn">
                               <ExternalLink size={14} />
+                            </a>
+                          )}
+                          {c.github && (
+                            <a href={c.github} target="_blank" rel="noreferrer" className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-white/10 text-white hover:bg-white/20 transition-colors" title="GitHub">
+                              <Code2 size={14} />
+                            </a>
+                          )}
+                          {c.instagram && (
+                            <a href={c.instagram} target="_blank" rel="noreferrer" className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-[#e1306c]/20 text-[#e1306c] hover:bg-[#e1306c]/30 transition-colors" title="Instagram">
+                              <Camera size={14} />
+                            </a>
+                          )}
+                          {c.email && (
+                            <a href={`mailto:${c.email}`} className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-yellow-500/20 text-yellow-500 hover:bg-yellow-500/30 transition-colors" title="Email">
+                              <Mail size={14} />
                             </a>
                           )}
                         </div>
@@ -596,17 +668,24 @@ export default function ConnectionsHub() {
           <div className="p-5 flex items-center justify-between shadow-[inset_0_1px_0_rgba(255,255,255,0.1)] bg-white/5 text-white/40 text-[13px]">
             <span>Showing {filteredConnections.length} of {connections.length} total</span>
 
-            <div className="flex gap-5">
-              <label className="cursor-pointer flex items-center gap-1.5 press hover:text-white transition-colors text-[#5ed29c] font-medium">
-                <Upload size={14} /> Import Data
-                <input type="file" accept=".csv,.xlsx" className="hidden" onChange={importData} />
+            <div className="flex gap-4">
+              <button onMouseMove={handleSpotlight} onClick={() => window.location.reload()} className="spotlight-item spotlight-btn press grid place-items-center w-9 h-9 rounded-full bg-white/[0.04] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.1)] hover:bg-white/10 transition-colors text-white/60 hover:text-white" title="Refresh">
+                <RefreshCw size={14} />
+              </button>
+              <button onMouseMove={handleSpotlight} onClick={() => { if(confirm("Clear ALL data? This cannot be undone.")) { setConnections([]); setSelectedIds(new Set()); } }} className="spotlight-item spotlight-btn press grid place-items-center w-9 h-9 rounded-full bg-red-500/10 shadow-[inset_0_0_0_1px_rgba(239,68,68,0.2)] hover:bg-red-500/20 transition-colors text-red-400" title="Clear All">
+                <Trash2 size={14} />
+              </button>
+              <label onMouseMove={handleSpotlight} className="spotlight-item spotlight-btn cursor-pointer press grid place-items-center w-9 h-9 rounded-full bg-[#5ed29c]/10 shadow-[inset_0_0_0_1px_rgba(94,210,156,0.2)] hover:bg-[#5ed29c]/20 transition-colors text-[#5ed29c]" title="Import Data">
+                <Upload size={14} />
+                <input type="file" accept=".csv,.xlsx,.json" className="hidden" onChange={importData} />
               </label>
-
               <button
+                onMouseMove={handleSpotlight}
                 onClick={() => exportData('xlsx')}
-                className="flex items-center gap-1.5 press hover:text-white transition-colors text-[#5ed29c] font-medium"
+                className="spotlight-item spotlight-btn press grid place-items-center w-9 h-9 rounded-full bg-[#5ed29c]/10 shadow-[inset_0_0_0_1px_rgba(94,210,156,0.2)] hover:bg-[#5ed29c]/20 transition-colors text-[#5ed29c]"
+                title="Export All"
               >
-                <Download size={14} /> Export All
+                <Download size={14} />
               </button>
             </div>
           </div>
@@ -621,6 +700,14 @@ export default function ConnectionsHub() {
       >
         <Camera size={24} color="#0a0d0c" />
       </button>
+
+      {/* Global Toast Notification */}
+      {scanMessage && (
+        <div className={`fixed top-8 right-1/2 translate-x-1/2 md:translate-x-0 md:right-8 z-[200] p-4 rounded-[16px] flex items-center gap-3 backdrop-blur-xl shadow-2xl rise ${scanMessage.type === 'success' ? 'bg-[#0f2119]/95 text-[#5ed29c] shadow-[inset_0_0_0_1px_rgba(94,210,156,0.3)]' : 'bg-[#290d0d]/95 text-red-400 shadow-[inset_0_0_0_1px_rgba(239,68,68,0.3)]'}`}>
+          {scanMessage.type === 'success' ? <CheckCircle2 size={20} /> : <AlertCircle size={20} />}
+          <span className="text-[15px] font-medium tracking-tight whitespace-nowrap">{scanMessage.text}</span>
+        </div>
+      )}
 
       <SiteFooter />
     </div>
