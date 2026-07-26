@@ -8,7 +8,6 @@ import {
   Download,
   Briefcase,
   Camera,
-  Code2,
   Plus,
   Share2,
   Shield,
@@ -18,8 +17,72 @@ import {
   RefreshCw,
   Image as ImageIcon,
 } from "lucide-react";
+import { FaInstagram, FaLinkedin, FaGithub } from "react-icons/fa";
 import { toPng } from "html-to-image";
 import { jsPDF } from "jspdf";
+import { countries } from "countries-list";
+import { useSession } from "next-auth/react";
+import { useRouter } from "next/navigation";
+const countryOptions = Object.entries(countries)
+  .map(([code, data]) => {
+    const phoneCodes = Array.isArray(data.phone) ? data.phone : [data.phone];
+    return {
+      label: `${data.name} (+${phoneCodes[0]})`,
+      value: String(phoneCodes[0]),
+      name: data.name
+    };
+  })
+  .sort((a, b) => a.name.localeCompare(b.name));
+
+function CountrySelect({ value, onChange, options }: { value: string, onChange: (v: string) => void, options: { label: string, value: string }[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+  
+  const selected = options.find(o => o.value === value) || options[0];
+
+  return (
+    <div ref={ref} style={{ position: "relative", width: "130px" }}>
+      <button
+        type="button"
+        className="tp-input"
+        style={{ width: "100%", display: "flex", alignItems: "center", justifyContent: "space-between", textAlign: "left", paddingRight: "10px", cursor: "pointer" }}
+        onClick={() => setOpen(!open)}
+      >
+        <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{selected.label.split(' ')[selected.label.split(' ').length - 1]}</span>
+        <span style={{ fontSize: "10px", opacity: 0.5 }}>▼</span>
+      </button>
+      {open && (
+        <div style={{ position: "absolute", zIndex: 50, top: "100%", left: 0, marginTop: "4px", width: "240px", maxHeight: "200px", overflowY: "auto", backgroundColor: "#111", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px", padding: "4px", boxShadow: "0 10px 15px -3px rgba(0,0,0,0.5)" }}>
+          {options.map((o) => (
+            <button
+              key={`${o.label}-${o.value}`}
+              type="button"
+              style={{ width: "100%", textAlign: "left", padding: "8px 12px", fontSize: "13px", borderRadius: "6px", backgroundColor: o.value === value ? "rgba(94,210,156,0.15)" : "transparent", color: o.value === value ? "#5ed29c" : "rgba(255,255,255,0.8)", border: "none", cursor: "pointer" }}
+              onMouseOver={(e) => { if(o.value !== value) e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)" }}
+              onMouseOut={(e) => { if(o.value !== value) e.currentTarget.style.backgroundColor = "transparent" }}
+              onClick={() => {
+                onChange(o.value);
+                setOpen(false);
+              }}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const QUICK_TAGS = [
   "AI",
@@ -60,7 +123,8 @@ export function TechPass() {
   const [instagram, setInstagram] = useState("https://instagram.com");
   const [linkedin, setLinkedin] = useState("https://linkedin.com");
   const [github, setGithub] = useState("https://github.com");
-  const [whatsapp, setWhatsapp] = useState("14155552671");
+  const [whatsappCode, setWhatsappCode] = useState("91");
+  const [whatsappNumber, setWhatsappNumber] = useState("");
   const [email, setEmail] = useState("alex@vance.ai");
   const [style, setStyle] = useState<StyleId>("silver");
   const [avatar, setAvatar] = useState<string | null>(null);
@@ -81,7 +145,7 @@ export function TechPass() {
   useEffect(() => {
     let id = localStorage.getItem("techpassId");
     if (!id) {
-      id = `TECH-${Math.floor(1000 + Math.random() * 9000)}`;
+      id = `TECH-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       localStorage.setItem("techpassId", id);
     }
     setPassId(id);
@@ -93,6 +157,48 @@ export function TechPass() {
     }
     setCreatedAt(date);
   }, []);
+
+  const { data: session, status } = useSession();
+  const router = useRouter();
+  const [isSaving, setIsSaving] = useState(false);
+
+  useEffect(() => {
+    if (session?.user) {
+      if (name === "Alex Vance" && session.user.name) setName(session.user.name);
+      if (email === "alex@vance.ai" && session.user.email) setEmail(session.user.email);
+      if (!avatar && session.user.image) setAvatar(session.user.image);
+    }
+  }, [session, name, email, avatar]);
+
+  const handleSaveToDB = async () => {
+    if (status === "unauthenticated") {
+      router.push(`/api/auth/signin?callbackUrl=${encodeURIComponent(window.location.pathname)}`);
+      return;
+    }
+    
+    if (!isFormValid) return;
+
+    setIsSaving(true);
+    try {
+      const res = await fetch("/api/students", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(techPassData)
+      });
+      
+      if (res.ok) {
+        router.push("/profile");
+      } else {
+        const { error } = await res.json();
+        alert(error || "Failed to save TechPass");
+        if (res.status === 409) router.push("/profile"); // Already exists
+      }
+    } catch (err) {
+      alert("Error saving TechPass");
+    } finally {
+      setIsSaving(false);
+    }
+  };
 
   const techPassData = useMemo(() => {
     const cleanIg = instagram.trim() === "https://instagram.com" ? "" : instagram.trim();
@@ -108,11 +214,11 @@ export function TechPass() {
       instagram: cleanIg,
       linkedin: cleanLi,
       github: cleanGh,
-      whatsapp: whatsapp.replace(/[^0-9+]/g, ''),
+      whatsapp: whatsappNumber ? `+${whatsappCode}${whatsappNumber}`.replace(/[^0-9+]/g, '') : "",
       email: email.trim(),
       createdAt: createdAt || new Date().toISOString()
     };
-  }, [passId, name, role, org, tags, instagram, linkedin, github, whatsapp, email, createdAt]);
+  }, [passId, name, role, org, tags, instagram, linkedin, github, whatsappCode, whatsappNumber, email, createdAt]);
 
   const isFormValid = !!(techPassData.name && techPassData.designation && techPassData.organization);
 
@@ -186,7 +292,7 @@ export function TechPass() {
   }
 
   function generateNewId() {
-    const id = `TECH-${Math.floor(1000 + Math.random() * 9000)}`;
+    const id = `TECH-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
     setPassId(id);
     localStorage.setItem("techpassId", id);
     const date = new Date().toISOString();
@@ -351,12 +457,24 @@ export function TechPass() {
               value={github}
               onChange={setGithub}
             />
-            <Field
-              id={`${uid}-wa`}
-              label="WhatsApp number"
-              value={whatsapp}
-              onChange={setWhatsapp}
-            />
+            <div className="tp-field" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              <label htmlFor={`${uid}-wa`} className="tp-label">WhatsApp number</label>
+              <div style={{ display: "flex", gap: "8px" }}>
+                <CountrySelect 
+                  value={whatsappCode} 
+                  onChange={setWhatsappCode} 
+                  options={countryOptions} 
+                />
+                <input
+                  id={`${uid}-wa`}
+                  className="tp-input"
+                  value={whatsappNumber}
+                  onChange={(e) => setWhatsappNumber(e.target.value)}
+                  placeholder="Phone number"
+                  style={{ flex: 1 }}
+                />
+              </div>
+            </div>
           </div>
 
           <Field
@@ -391,7 +509,7 @@ export function TechPass() {
               <span className="tp-brand">
                 <Shield size={13} /> TECHIES
               </span>
-              <span className="tp-verified">Verified builder</span>
+              <span className="tp-verified">Community pass</span>
             </div>
 
             <div className="tp-identity">
@@ -423,17 +541,17 @@ export function TechPass() {
               <div className="tp-socials">
                 {github && (
                   <a href={github} aria-label="GitHub">
-                    <Code2 size={13} />
+                    <FaGithub size={13} />
                   </a>
                 )}
                 {linkedin && (
                   <a href={linkedin} aria-label="LinkedIn">
-                    <Briefcase size={13} />
+                    <FaLinkedin size={13} />
                   </a>
                 )}
                 {instagram && (
                   <a href={instagram} aria-label="Instagram">
-                    <Camera size={13} />
+                    <FaInstagram size={13} />
                   </a>
                 )}
                 <span className="tp-issued">Issued: {issued}</span>
@@ -463,6 +581,10 @@ export function TechPass() {
           </article>
 
           <div className="tp-actions">
+            <button type="button" onClick={handleSaveToDB} disabled={isSaving || !isFormValid} style={{ backgroundColor: "#5ed29c", color: "black", fontWeight: "bold" }}>
+              {isSaving ? <RefreshCw size={15} className="animate-spin" /> : <Shield size={15} />}
+              Save TechPass
+            </button>
             <button type="button" onClick={downloadPng}>
               <ImageIcon size={15} />
               Save PNG
@@ -482,7 +604,7 @@ export function TechPass() {
   );
 }
 
-function Field({
+export function Field({
   id,
   label,
   value,

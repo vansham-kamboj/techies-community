@@ -24,27 +24,14 @@ import {
   X,
   ImageUp,
   ScanLine,
-  Code2,
   Mail,
   RefreshCw,
   MessageCircle,
   UserPlus
 } from "lucide-react";
+import { FaInstagram, FaLinkedin, FaGithub } from "react-icons/fa";
 
-interface TechPassData {
-  techpassId: string;
-  name: string;
-  designation: string;
-  organization: string;
-  expertise: string[];
-  instagram: string;
-  linkedin: string;
-  github: string;
-  whatsapp: string;
-  email: string;
-  createdAt: string;
-  scannedAt?: string;
-}
+import { sanitizeTechPassData, TechPassData } from "@/lib/utils";
 
 export default function ConnectionsHub() {
   const [connections, setConnections] = useState<TechPassData[]>([]);
@@ -152,8 +139,10 @@ export default function ConnectionsHub() {
         return;
       }
 
-      const data = JSON.parse(decodedText) as TechPassData;
-      if (data.techpassId) {
+      const rawData = JSON.parse(decodedText);
+      const data = sanitizeTechPassData(rawData);
+      
+      if (data && data.techpassId) {
         addConnection(data);
         setScanMessage({ type: 'success', text: `Scanned ${data.name || 'contact'} successfully!` });
       } else {
@@ -364,20 +353,28 @@ export default function ConnectionsHub() {
       const workbook = XLSX.read(bstr, { type: 'binary' });
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
-      const data = XLSX.utils.sheet_to_json(worksheet) as Record<string, unknown>[];
+      const data = XLSX.utils.sheet_to_json(worksheet);
 
       let added = 0;
+      let skipped = 0;
+      
       data.forEach(row => {
-        const techpassId = row.techpassId as string | undefined;
-        if (techpassId && !connections.some(c => c.techpassId === techpassId)) {
-          addConnection({
-            ...(row as unknown as TechPassData),
-            expertise: row.expertise ? (typeof row.expertise === 'string' ? row.expertise.split(',').map((s: string) => s.trim()) : row.expertise as string[]) : []
-          });
-          added++;
+        const sanitized = sanitizeTechPassData(row);
+        if (sanitized && sanitized.techpassId) {
+          if (!connections.some(c => c.techpassId === sanitized.techpassId)) {
+            addConnection(sanitized);
+            added++;
+          }
+        } else {
+          skipped++;
         }
       });
-      setScanMessage({ type: 'success', text: `Imported ${added} new connections.` });
+      
+      let msg = `Imported ${added} new connections.`;
+      if (skipped > 0) {
+        msg += ` Skipped ${skipped} invalid.`;
+      }
+      setScanMessage({ type: 'success', text: msg });
     };
     reader.readAsBinaryString(file);
     if (fileInputRef.current) fileInputRef.current.value = "";
@@ -672,17 +669,17 @@ export default function ConnectionsHub() {
                           )}
                           {c.linkedin && (
                             <a href={c.linkedin} target="_blank" rel="noreferrer" className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-[#0a66c2]/20 text-[#0a66c2] hover:bg-[#0a66c2]/30 transition-colors" title="LinkedIn">
-                              <ExternalLink size={14} />
+                              <FaLinkedin size={14} />
                             </a>
                           )}
                           {c.github && (
                             <a href={c.github} target="_blank" rel="noreferrer" className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-white/10 text-white hover:bg-white/20 transition-colors" title="GitHub">
-                              <Code2 size={14} />
+                              <FaGithub size={14} />
                             </a>
                           )}
                           {c.instagram && (
                             <a href={c.instagram} target="_blank" rel="noreferrer" className="press grid place-items-center w-8 h-8 rounded-[9.6px] bg-[#e1306c]/20 text-[#e1306c] hover:bg-[#e1306c]/30 transition-colors" title="Instagram">
-                              <Camera size={14} />
+                              <FaInstagram size={14} />
                             </a>
                           )}
                           {c.email && (
