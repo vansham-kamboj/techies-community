@@ -69,9 +69,9 @@ export function Showcase() {
   return (
     <section className="showcase">
       <h2 className="showcase-title">
-        Showcasing the global
+        A Wall of fame
         <br />
-        impact of our community
+        projects/achievements by our members
       </h2>
 
       {/* Tab pill */}

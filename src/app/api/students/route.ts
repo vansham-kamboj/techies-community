@@ -1,19 +1,20 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { getAuthenticatedUserId } from "@/lib/auth-helpers";
 import { db } from "@/lib/db";
 import { students } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { sanitizeTechPassData } from "@/lib/utils";
+import crypto from "crypto";
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const userId = await getAuthenticatedUserId(req);
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
     const student = await db.query.students.findFirst({
-      where: eq(students.userId, session.user.id),
+      where: eq(students.userId, userId),
     });
 
     if (!student) {
@@ -29,8 +30,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const userId = await getAuthenticatedUserId(req);
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -43,16 +44,18 @@ export async function POST(req: Request) {
 
     // Check if a pass already exists for this user
     const existing = await db.query.students.findFirst({
-      where: eq(students.userId, session.user.id),
+      where: eq(students.userId, userId),
     });
 
     if (existing) {
       return NextResponse.json({ error: "TechPass already exists. Use PATCH to update." }, { status: 409 });
     }
 
-    await db.insert(students).values({
-      userId: session.user.id,
-      techpassId: sanitized.techpassId,
+    const newTechpassId = `TECH-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
+
+    const inserted = await db.insert(students).values({
+      userId: userId,
+      techpassId: newTechpassId,
       name: sanitized.name,
       designation: sanitized.designation,
       organization: sanitized.organization,
@@ -62,9 +65,13 @@ export async function POST(req: Request) {
       github: sanitized.github || null,
       whatsapp: sanitized.whatsapp || null,
       email: sanitized.email || null,
-    });
+    }).returning();
 
-    return NextResponse.json({ success: true }, { status: 201 });
+    return NextResponse.json({ 
+      success: true, 
+      techpassId: inserted[0].techpassId, 
+      secureId: inserted[0].secureId 
+    }, { status: 201 });
   } catch (error) {
     console.error("POST /api/students error:", error instanceof Error ? error.message : "Unknown error");
     return NextResponse.json({ error: "Internal server error" }, { status: 500 });
@@ -73,8 +80,8 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const userId = await getAuthenticatedUserId(req);
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -97,7 +104,7 @@ export async function PATCH(req: Request) {
         whatsapp: sanitized.whatsapp || null,
         email: sanitized.email || null,
       })
-      .where(eq(students.userId, session.user.id));
+      .where(eq(students.userId, userId));
 
     return NextResponse.json({ success: true });
   } catch (error) {
@@ -106,14 +113,14 @@ export async function PATCH(req: Request) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: Request) {
   try {
-    const session = await auth();
-    if (!session?.user?.id) {
+    const userId = await getAuthenticatedUserId(req);
+    if (!userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    await db.delete(students).where(eq(students.userId, session.user.id));
+    await db.delete(students).where(eq(students.userId, userId));
 
     return NextResponse.json({ success: true });
   } catch (error) {

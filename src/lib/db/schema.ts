@@ -4,8 +4,10 @@ import {
   text,
   primaryKey,
   integer,
+  pgSequence,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
+import { sql } from "drizzle-orm";
 
 export const users = pgTable("user", {
   id: text("id")
@@ -57,6 +59,8 @@ export const verificationTokens = pgTable(
   (vt) => [primaryKey({ columns: [vt.identifier, vt.token] })]
 );
 
+export const secureIdSeq = pgSequence("students_secure_id_seq");
+
 export const students = pgTable("student", {
   id: text("id")
     .primaryKey()
@@ -65,6 +69,7 @@ export const students = pgTable("student", {
     .notNull()
     .unique()
     .references(() => users.id, { onDelete: "cascade" }),
+  secureId: integer("secure_id").notNull().default(sql`nextval('students_secure_id_seq')`),
   techpassId: text("techpassId").notNull().unique(),
   name: text("name").notNull(),
   designation: text("designation").notNull(),

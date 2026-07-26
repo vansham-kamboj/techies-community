@@ -10,19 +10,19 @@ import {
   Camera,
   Plus,
   Share2,
-  Shield,
   Sparkles,
   Upload,
   X,
   RefreshCw,
   Image as ImageIcon,
 } from "lucide-react";
-import { FaInstagram, FaLinkedin, FaGithub } from "react-icons/fa";
 import { toPng } from "html-to-image";
+import { TechPassCard } from "./techpass-card";
 import { jsPDF } from "jspdf";
 import { countries } from "countries-list";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
+import { Save } from "lucide-react";
 const countryOptions = Object.entries(countries)
   .map(([code, data]) => {
     const phoneCodes = Array.isArray(data.phone) ? data.phone : [data.phone];
@@ -139,23 +139,13 @@ export function TechPass() {
     };
   }, [avatar]);
 
-  const [passId, setPassId] = useState<string>("TECH-...");
+  const [passId, setPassId] = useState<string>("");
   const [createdAt, setCreatedAt] = useState<string>("");
+  const [secureId, setSecureId] = useState<number | null>(null);
 
   useEffect(() => {
-    let id = localStorage.getItem("techpassId");
-    if (!id) {
-      id = `TECH-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
-      localStorage.setItem("techpassId", id);
-    }
-    setPassId(id);
-
-    let date = localStorage.getItem("techpassCreatedAt");
-    if (!date) {
-      date = new Date().toISOString();
-      localStorage.setItem("techpassCreatedAt", date);
-    }
-    setCreatedAt(date);
+    // Only fetch from API to determine real state, start empty
+    setCreatedAt(new Date().toISOString());
   }, []);
 
   const { data: session, status } = useSession();
@@ -163,12 +153,44 @@ export function TechPass() {
   const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
-    if (session?.user) {
+    let mounted = true;
+    async function checkExisting() {
+      if (!session?.user) return;
+      
+      // Auto-fill defaults from session if empty
       if (name === "Alex Vance" && session.user.name) setName(session.user.name);
       if (email === "alex@vance.ai" && session.user.email) setEmail(session.user.email);
       if (!avatar && session.user.image) setAvatar(session.user.image);
+
+      try {
+        const res = await fetch("/api/students");
+        if (res.ok) {
+          const data = await res.json();
+          if (mounted) {
+            setSecureId(data.secureId);
+            setPassId(data.techpassId);
+            setName(data.name);
+            setRole(data.designation);
+            setOrg(data.organization);
+            setTags(data.expertise || []);
+            setInstagram(data.instagram || "");
+            setLinkedin(data.linkedin || "");
+            setGithub(data.github || "");
+            if (data.whatsapp) {
+              // Parse out +code if needed, simplify for now
+              setWhatsappNumber(data.whatsapp);
+            }
+            setEmail(data.email || "");
+            setCreatedAt(data.createdAt);
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch existing TechPass", err);
+      }
     }
-  }, [session, name, email, avatar]);
+    checkExisting();
+    return () => { mounted = false };
+  }, [session]);
 
   const handleSaveToDB = async () => {
     if (status === "unauthenticated") {
@@ -187,6 +209,9 @@ export function TechPass() {
       });
       
       if (res.ok) {
+        const data = await res.json();
+        if (data.techpassId) setPassId(data.techpassId);
+        if (data.secureId) setSecureId(data.secureId);
         router.push("/profile");
       } else {
         const { error } = await res.json();
@@ -324,7 +349,7 @@ export function TechPass() {
       </header>
 
       <div className="tp-cols">
-        <div className="tp-panel spotlight-card" onMouseMove={handleSpotlight}>
+        <div className="tp-panel">
           <div className="tp-panel-head">
             <h3>
               <Sparkles size={15} /> Identity Configuration
@@ -347,7 +372,7 @@ export function TechPass() {
             <span className="tp-avatar">
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={avatar} alt="" />
+                <img src={avatar} alt="" crossOrigin="anonymous" />
               ) : (
                 (name.trim()[0] ?? "A").toUpperCase()
               )}
@@ -504,99 +529,55 @@ export function TechPass() {
         <div className="tp-preview">
           <span className="tp-preview-label">● Live card preview</span>
 
-          <article className="tp-card spotlight-card" data-style={style} ref={cardRef} onMouseMove={handleSpotlight}>
-            <div className="tp-card-top">
-              <span className="tp-brand">
-                <Shield size={13} /> TECHIES
-              </span>
-              <span className="tp-verified">Community pass</span>
-            </div>
+          <div className="tp-left">
+            <TechPassCard 
+              ref={cardRef}
+              styleId={style}
+              avatar={avatar}
+              passId={passId || "TECH-PREVIEW"}
+              name={name}
+              role={role}
+              org={org}
+              tags={tags}
+              github={github}
+              linkedin={linkedin}
+              instagram={instagram}
+              issued={issued}
+              isFormValid={isFormValid}
+              techPassData={techPassData}
+              secureId={secureId || null}
+            />
+          </div>
 
-            <div className="tp-identity">
-              <span className="tp-photo">
-                {avatar ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={avatar} alt="" />
-                ) : (
-                  "NO PHOTO"
-                )}
-              </span>
-              <div>
-                <span className="tp-id">ID: {passId}</span>
-                <strong>{name || "Your name"}</strong>
-                <span className="tp-role">{role}</span>
-                <span className="tp-org">@ {org}</span>
+          <div className="flex items-center gap-3 mt-8 justify-center">
+            <button 
+              type="button" 
+              onClick={handleSaveToDB} 
+              disabled={isSaving || !isFormValid} 
+              className="press flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+              title="Save TechPass"
+            >
+              {isSaving ? <RefreshCw size={16} className="animate-spin" /> : <Save size={16} />}
+              <span className="font-medium">Save TechPass</span>
+            </button>
+            
+            <div className="relative group">
+              <button 
+                type="button" 
+                className="press flex items-center justify-center w-12 h-12 rounded-full glass-panel hover:bg-white/[0.08] text-white transition-colors cursor-pointer"
+                title="Export"
+              >
+                <Download size={18} />
+              </button>
+              <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-40 glass-panel opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col p-2 z-50 shadow-2xl origin-bottom scale-95 group-hover:scale-100">
+                <button type="button" onClick={downloadPng} className="px-3 py-2 text-[14px] text-white/80 hover:text-white hover:bg-white/5 rounded-md transition-colors text-left flex items-center gap-2">
+                  <ImageIcon size={14} /> Export as PNG
+                </button>
+                <button type="button" onClick={downloadPdf} className="px-3 py-2 text-[14px] text-white/80 hover:text-white hover:bg-white/5 rounded-md transition-colors text-left flex items-center gap-2 mt-1">
+                  <Download size={14} /> Export as PDF
+                </button>
               </div>
             </div>
-
-            <span className="tp-section">Expertise matrix</span>
-            <div className="tp-card-tags">
-              {tags.map((t) => (
-                <span key={t}>#{t}</span>
-              ))}
-            </div>
-
-            <span className="tp-section">Network link</span>
-            <div className="tp-network">
-              <div className="tp-socials">
-                {github && (
-                  <a href={github} aria-label="GitHub">
-                    <FaGithub size={13} />
-                  </a>
-                )}
-                {linkedin && (
-                  <a href={linkedin} aria-label="LinkedIn">
-                    <FaLinkedin size={13} />
-                  </a>
-                )}
-                {instagram && (
-                  <a href={instagram} aria-label="Instagram">
-                    <FaInstagram size={13} />
-                  </a>
-                )}
-                <span className="tp-issued">Issued: {issued}</span>
-              </div>
-
-              <div className="tp-qr" style={{ padding: '4px', background: 'white', borderRadius: '6px', flexShrink: 0 }}>
-                {passId !== "TECH-..." && isFormValid ? (
-                  <QRCodeSVG 
-                    value={JSON.stringify(techPassData)} 
-                    size={72} 
-                    bgColor="#ffffff" 
-                    fgColor="#000000" 
-                    level="L" 
-                  />
-                ) : (
-                  <div style={{ width: 72, height: 72, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#888', fontSize: '10px', textAlign: 'center' }}>
-                    Required<br/>Fields
-                  </div>
-                )}
-              </div>
-            </div>
-
-            <div className="tp-footer">
-              <span>Techies network passport</span>
-              <span>[secure id]</span>
-            </div>
-          </article>
-
-          <div className="tp-actions">
-            <button type="button" onClick={handleSaveToDB} disabled={isSaving || !isFormValid} style={{ backgroundColor: "#5ed29c", color: "black", fontWeight: "bold" }}>
-              {isSaving ? <RefreshCw size={15} className="animate-spin" /> : <Shield size={15} />}
-              Save TechPass
-            </button>
-            <button type="button" onClick={downloadPng}>
-              <ImageIcon size={15} />
-              Save PNG
-            </button>
-            <button type="button" onClick={downloadPdf}>
-              <Download size={15} />
-              Save PDF
-            </button>
-            <button type="button" onClick={share}>
-              {copied ? <Check size={15} /> : <Share2 size={15} />}
-              {copied ? "Copied" : "Share"}
-            </button>
           </div>
         </div>
       </div>

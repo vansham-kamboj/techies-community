@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X, User } from "lucide-react";
+import { useSession, signOut } from "next-auth/react";
+import { FaGoogle } from "react-icons/fa";
 
 const LINKS = [
   { name: "Events", href: "/#events" },
@@ -18,6 +20,7 @@ const linkStyle: React.CSSProperties = {
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const { data: session } = useSession();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -79,7 +82,7 @@ export function SiteHeader() {
           </ul>
 
           <a
-            href="/#techpass"
+            href="/create"
             className="press hidden items-center rounded-full bg-white md:inline-flex no-underline group transition-all duration-200 hover:scale-[1.03] hover:-translate-y-[2px] hover:bg-[#f1f5f9] hover:shadow-[0_12px_24px_-10px_rgba(37,211,102,0.4)]"
             style={{
               padding: "4px 4px 4px 18px",
@@ -98,6 +101,33 @@ export function SiteHeader() {
               <ArrowRight size={14} color="#fff" />
             </span>
           </a>
+
+          {/* Desktop Auth UI */}
+          <div className="hidden md:flex items-center ml-6">
+            {session ? (
+              <div className="relative group">
+                <button type="button" className="press flex items-center justify-center w-10 h-10 rounded-full border border-white/10 overflow-hidden hover:border-[#5ed29c]/50 transition-colors cursor-pointer">
+                  {session.user?.image ? (
+                    <img src={session.user.image} alt="Avatar" className="w-full h-full object-cover" />
+                  ) : (
+                    <User size={18} className="text-white/60" />
+                  )}
+                </button>
+                <div className="absolute top-full right-0 mt-2 w-40 glass-panel opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all flex flex-col p-2 z-50 shadow-2xl origin-top-right scale-95 group-hover:scale-100">
+                  <a href="/profile" className="px-3 py-2 text-[14px] text-white/80 hover:text-white hover:bg-white/5 rounded-md no-underline transition-colors text-left">
+                    Open Profile
+                  </a>
+                  <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="px-3 py-2 text-[14px] text-left text-red-400 hover:text-red-300 hover:bg-red-500/10 rounded-md transition-colors mt-1">
+                    Logout
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <a href="/login" className="press flex items-center justify-center w-10 h-10 rounded-full border border-white/10 hover:bg-white/5 transition-colors no-underline text-white/80 hover:text-white" aria-label="Login with Google">
+                <FaGoogle size={14} />
+              </a>
+            )}
+          </div>
 
           <button
             type="button"
@@ -147,6 +177,35 @@ export function SiteHeader() {
             </button>
           </div>
 
+          {/* Mobile Auth Box */}
+          <div className="px-5 pt-4">
+            {session ? (
+              <div className="flex items-center justify-between p-4 glass-panel">
+                <div className="flex items-center gap-3">
+                  {session.user?.image ? (
+                    <img src={session.user.image} alt="Avatar" className="w-10 h-10 rounded-full border border-white/10" />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center border border-white/10">
+                      <User size={18} className="text-white/60" />
+                    </div>
+                  )}
+                  <div className="flex flex-col">
+                    <span className="text-white text-sm font-medium">{session.user?.name || "Builder"}</span>
+                    <a href="/profile" onClick={() => setOpen(false)} className="text-[#5ed29c] text-xs hover:underline no-underline mt-0.5">View Profile</a>
+                  </div>
+                </div>
+                <button type="button" onClick={() => signOut({ callbackUrl: "/" })} className="px-3 py-1.5 text-xs text-red-400 bg-red-500/10 hover:bg-red-500/20 rounded-md transition-colors border border-red-500/20">
+                  Logout
+                </button>
+              </div>
+            ) : (
+              <a href="/login" onClick={() => setOpen(false)} className="press flex items-center justify-center w-full p-4 glass-panel hover:bg-white/[0.06] transition-colors no-underline gap-3">
+                <FaGoogle size={16} className="text-white/80" />
+                <span className="text-white text-[15px] font-medium tracking-tight">Login to your account</span>
+              </a>
+            )}
+          </div>
+
           {/* Links list */}
           <nav className="flex flex-col px-5 pt-6 gap-2.5">
             {LINKS.map((link, i) => (
@@ -181,7 +240,7 @@ export function SiteHeader() {
             <div className="p-5 rounded-[24px] bg-gradient-to-br from-[#1a1f1d] to-[#0a0d0c] border border-white/5 shadow-inner">
               <p className="text-white/60 text-[13.5px] mb-4 leading-relaxed font-medium">Join the most active community of builders and creators.</p>
               <a
-                href="/#techpass"
+                href="/create"
                 onClick={() => setOpen(false)}
                 className="press flex items-center justify-center w-full rounded-xl bg-[#5ed29c] hover:bg-[#4bc089] transition-colors text-[#0a0d0c] no-underline shadow-[0_0_20px_rgba(94,210,156,0.25)]"
                 style={{

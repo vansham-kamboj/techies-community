@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${fontVariables} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${fontVariables} h-full antialiased dark`} suppressHydrationWarning>
       <head>
         {/* saves a dns + tls round trip before the first video byte */}
         <link rel="preconnect" href="https://stream.mux.com" crossOrigin="" />

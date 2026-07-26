@@ -933,7 +933,6 @@
 
 /* ---- TechPass forge ---- */
 .tp {
-  background: #000000;
   padding: clamp(72px, 12vh, 140px) clamp(16px, 4vw, 56px);
 }
 
@@ -990,9 +989,6 @@
 
 .tp-panel {
   padding: clamp(20px, 2.4vw, 32px);
-  border-radius: 22px;
-  background: #0a0c0b;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
 
 .tp-panel-head {
@@ -3059,4 +3055,15 @@ body {
 
 .btn-primary:hover {
   background-color: #4fd6b0;
+}
+
+@keyframes float-3d {
+  0% { transform: scale(1.1) rotateX(8deg) rotateY(-12deg) translateZ(0); }
+  50% { transform: scale(1.1) rotateX(-4deg) rotateY(12deg) translateZ(30px); }
+  100% { transform: scale(1.1) rotateX(8deg) rotateY(-12deg) translateZ(0); }
+}
+
+.animate-float-3d {
+  animation: float-3d 12s ease-in-out infinite;
+  transform-style: preserve-3d;
 }

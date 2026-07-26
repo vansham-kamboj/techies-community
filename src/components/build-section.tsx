@@ -57,11 +57,11 @@ export function BuildSection() {
     const t = track.current;
     if (!o || !v || !t) return;
 
-    // no scroll-jacking for reduced-motion users
+    // no scroll-jacking for reduced-motion users or mobile screens
     const optOut = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
     );
-    if (optOut.matches) {
+    if (optOut.matches || window.innerWidth < 900) {
       o.dataset.reduced = "true";
       o.style.height = "auto";
       return;

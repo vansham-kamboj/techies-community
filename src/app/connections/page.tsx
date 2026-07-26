@@ -397,14 +397,20 @@ export default function ConnectionsHub() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white">
+    <div className="min-h-screen bg-[#0a0a0a] text-white relative flex flex-col">
       <SiteHeader />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pb-20 pt-[120px]">
+      {/* Ambient background glows */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 right-0 -translate-y-1/4 translate-x-1/4 w-[800px] h-[800px] bg-[#5ed29c]/5 rounded-full blur-[120px]" />
+        <div className="absolute bottom-0 left-0 translate-y-1/4 -translate-x-1/4 w-[600px] h-[600px] bg-[#5ed29c]/5 rounded-full blur-[120px]" />
+      </div>
+
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8 pb-20 pt-[120px] relative z-10">
         {/* Title row */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-medium flex items-center gap-2 tracking-tight">
+            <h1 className="text-3xl font-heading flex items-center gap-2 tracking-normal">
               <Users className="text-[#5ed29c]" /> Connections Hub
             </h1>
             <p className="font-display text-[11px] uppercase tracking-[0.2em] opacity-50 mt-1">Your offline networking CRM</p>
@@ -444,7 +450,7 @@ export default function ConnectionsHub() {
               <div className="scan-head-title">
                 <span className="scan-dot" data-live={scannerOpen} />
                 <div>
-                  <h2 className="text-[15px] font-medium text-white tracking-tight leading-none">Scan TechPass</h2>
+                  <h2 className="text-xl font-heading text-white tracking-normal leading-none">Scan TechPass</h2>
                   <p className="font-display text-[10px] uppercase tracking-[0.2em] opacity-50 mt-1.5">Point camera at QR code</p>
                 </div>
               </div>
