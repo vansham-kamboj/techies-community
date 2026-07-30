@@ -37,15 +37,19 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **RegistrationService (`src/lib/services/registration.service.ts`)**: Handles user registrations, waitlist management, and auto-promotions (Phase 8).
 - **AttendanceService (`src/lib/services/attendance.service.ts`)**: Validates TechPass scans, marks attendance, awards community points (Phase 8).
 - **AnnouncementService (`src/lib/services/announcement.service.ts`)**: Handles global and event announcements (Phase 8).
+- **ConnectionService (`src/lib/services/connection.service.ts`)**: Handles logic for the Connections Hub, retrieving connections, syncing legacy connections, and manual addition (Phase 7).
 
 ## Validations & Security
 - **Zod Schemas (`src/lib/validations/index.ts`)**: Validates incoming requests. Now includes `seriesSchema` and `seriesId` in `eventSchema`.
 - **IDOR Prevention**: Actions rely strictly on session `userId`.
 
 ## API Endpoints
-- **Uploads API** (`/api/upload-signature/route.ts`):
-  - `GET`: Generates a secure cryptographic signature for direct client-to-Cloudinary image uploads.
-- **Auth**: `/api/auth/[...nextauth]` handles standard NextAuth authentication.
+- **Uploads API**:
+  - `GET /api/upload-signature`: Generates a secure cryptographic signature for direct client-to-Cloudinary image uploads.
+  - `POST /api/upload`: Direct file upload endpoint to Cloudinary using streams.
+- **Auth**: 
+  - `/api/auth/[...nextauth]` handles standard NextAuth authentication.
+  - `/api/auth/mobile/login` & `/api/auth/mobile/register`: Handles custom credentials authentication for native mobile app integration.
 - **Students API** (`/api/students/route.ts`):
   - `GET`: Fetches the authenticated user's `students` profile.
   - `POST`: Creates a new `students` profile. Generates a random `techpassId`.
@@ -92,10 +96,12 @@ This version has breaking changes — APIs, conventions, and file structure may 
 - **`/series/[slug]`**: Event Series discovery page. Lists all child events in a timeline and allows full-series registration.
 - **`/events/[eventId]/certificate`**: Generates a print-friendly attendance certificate.
 - **`/events/[eventId]/edit`**: Form to edit an existing event.
-- **`/dashboard`**: Global Organizer Dashboard. Contains `DashboardSidebar` for navigating Community, Events, Series, etc. (Phase 9 layout).
+- **`/dashboard`**: Global Organizer Dashboard. Contains `DashboardSidebar` for navigating sub-pages.
+  - Sub-pages: `/dashboard/events`, `/dashboard/series`, `/dashboard/community`.
 - **`/events/[eventId]/dashboard`**: Legacy event dashboard (migrating to `/dashboard/events/[eventId]`).
 - **`/events/[eventId]/registrations`**: Organizer dashboard to view and approve/reject registrations. Expandable rows for details.
 - **`/events/[eventId]/scan`**: QR Code Scanner for organizers to check-in attendees securely. Now supports manual name search.
+- **`/series/create`**: Form to create a new event series.
 - **`/series/[slug]/dashboard`**: Series-specific dashboard.
 
 ## Agent Instructions for Updates
