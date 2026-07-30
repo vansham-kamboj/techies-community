@@ -48,74 +48,73 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Strict grayscale. Every token is hsl(0 0% X%) — no hue, no chroma. */
 :root {
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(0 0% 9%);
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(0 0% 9%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(0 0% 9%);
-  --primary: hsl(0 0% 13%);
-  --primary-foreground: hsl(0 0% 98%);
-  --secondary: hsl(0 0% 96%);
-  --secondary-foreground: hsl(0 0% 13%);
-  --muted: hsl(0 0% 96%);
-  --muted-foreground: hsl(0 0% 45%);
-  --accent: hsl(0 0% 96%);
-  --accent-foreground: hsl(0 0% 13%);
-  --destructive: hsl(0 0% 35%);
-  --border: hsl(0 0% 90%);
-  --input: hsl(0 0% 90%);
-  --ring: hsl(0 0% 64%);
-  --chart-1: hsl(0 0% 85%);
-  --chart-2: hsl(0 0% 70%);
-  --chart-3: hsl(0 0% 55%);
-  --chart-4: hsl(0 0% 40%);
-  --chart-5: hsl(0 0% 25%);
+  --background: #141920;
+  --foreground: #EEEEEE;
+  --card: #31363F;
+  --card-foreground: #EEEEEE;
+  --popover: #31363F;
+  --popover-foreground: #EEEEEE;
+  --primary: #76ABAE;
+  --primary-foreground: #141920;
+  --secondary: #31363F;
+  --secondary-foreground: #EEEEEE;
+  --muted: #31363F;
+  --muted-foreground: #EEEEEE;
+  --accent: #76ABAE;
+  --accent-foreground: #141920;
+  --destructive: hsl(0 80% 60%);
+  --border: #31363F;
+  --input: #31363F;
+  --ring: #76ABAE;
+  --chart-1: #76ABAE;
+  --chart-2: hsl(180 60% 50%);
+  --chart-3: hsl(210 60% 50%);
+  --chart-4: hsl(280 60% 50%);
+  --chart-5: hsl(340 60% 50%);
   --radius: 1rem;
-  --sidebar: hsl(0 0% 98%);
-  --sidebar-foreground: hsl(0 0% 9%);
-  --sidebar-primary: hsl(0 0% 13%);
-  --sidebar-primary-foreground: hsl(0 0% 98%);
-  --sidebar-accent: hsl(0 0% 96%);
-  --sidebar-accent-foreground: hsl(0 0% 13%);
-  --sidebar-border: hsl(0 0% 90%);
-  --sidebar-ring: hsl(0 0% 64%);
+  --sidebar: #141920;
+  --sidebar-foreground: #EEEEEE;
+  --sidebar-primary: #76ABAE;
+  --sidebar-primary-foreground: #141920;
+  --sidebar-accent: #31363F;
+  --sidebar-accent-foreground: #EEEEEE;
+  --sidebar-border: #31363F;
+  --sidebar-ring: #76ABAE;
 }
 
 .dark {
-  --background: hsl(0 0% 4%);
-  --foreground: hsl(0 0% 98%);
-  --card: hsl(0 0% 13%);
-  --card-foreground: hsl(0 0% 98%);
-  --popover: hsl(0 0% 13%);
-  --popover-foreground: hsl(0 0% 98%);
-  --primary: hsl(0 0% 92%);
-  --primary-foreground: hsl(0 0% 13%);
-  --secondary: hsl(0 0% 20%);
-  --secondary-foreground: hsl(0 0% 98%);
-  --muted: hsl(0 0% 20%);
-  --muted-foreground: hsl(0 0% 64%);
-  --accent: hsl(0 0% 20%);
-  --accent-foreground: hsl(0 0% 98%);
-  --destructive: hsl(0 0% 70%);
-  --border: hsl(0 0% 100% / 10%);
-  --input: hsl(0 0% 100% / 15%);
-  --ring: hsl(0 0% 45%);
-  --chart-1: hsl(0 0% 85%);
-  --chart-2: hsl(0 0% 70%);
-  --chart-3: hsl(0 0% 55%);
-  --chart-4: hsl(0 0% 40%);
-  --chart-5: hsl(0 0% 25%);
-  --sidebar: hsl(0 0% 13%);
-  --sidebar-foreground: hsl(0 0% 98%);
-  --sidebar-primary: hsl(0 0% 92%);
-  --sidebar-primary-foreground: hsl(0 0% 13%);
-  --sidebar-accent: hsl(0 0% 20%);
-  --sidebar-accent-foreground: hsl(0 0% 98%);
-  --sidebar-border: hsl(0 0% 100% / 10%);
-  --sidebar-ring: hsl(0 0% 45%);
+  --background: #141920;
+  --foreground: #EEEEEE;
+  --card: #31363F;
+  --card-foreground: #EEEEEE;
+  --popover: #31363F;
+  --popover-foreground: #EEEEEE;
+  --primary: #76ABAE;
+  --primary-foreground: #141920;
+  --secondary: #31363F;
+  --secondary-foreground: #EEEEEE;
+  --muted: #31363F;
+  --muted-foreground: #EEEEEE;
+  --accent: #76ABAE;
+  --accent-foreground: #141920;
+  --destructive: hsl(0 80% 60%);
+  --border: #31363F;
+  --input: #31363F;
+  --ring: #76ABAE;
+  --chart-1: #76ABAE;
+  --chart-2: hsl(180 60% 50%);
+  --chart-3: hsl(210 60% 50%);
+  --chart-4: hsl(280 60% 50%);
+  --chart-5: hsl(340 60% 50%);
+  --sidebar: #141920;
+  --sidebar-foreground: #EEEEEE;
+  --sidebar-primary: #76ABAE;
+  --sidebar-primary-foreground: #141920;
+  --sidebar-accent: #31363F;
+  --sidebar-accent-foreground: #EEEEEE;
+  --sidebar-border: #31363F;
+  --sidebar-ring: #76ABAE;
 }
 
 @layer base {
@@ -145,6 +144,26 @@
     font-style: italic;
   }
 }
+
+@layer utilities {
+  .spotlight-card::before {
+    content: "";
+    pointer-events: none;
+    position: absolute;
+    inset: 0px;
+    opacity: 0;
+    transition: opacity 300ms ease;
+    background: radial-gradient(
+      600px circle at var(--x, 0px) var(--y, 0px),
+      rgba(255, 255, 255, 0.06),
+      transparent 40%
+    );
+  }
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
+}
+
 
 /* named *-strong so they don't clobber tailwind's own ease tokens */
 :root {
@@ -3022,6 +3041,41 @@ body {
   backdrop-filter: blur(4px);
   border-radius: var(--radius-xl);
   box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.1), 0 30px 70px -20px rgba(0, 0, 0, 0.9);
+}
+
+/* Liquid Glass — premium frosted surface with animated refraction */
+.liquid-glass {
+  position: relative;
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.04) 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.02) 75%,
+    transparent 100%
+  );
+  background-size: 250% 100%;
+  animation: liquid-sheen 8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes liquid-sheen {
+  0% { background-position: 200% 0; }
+  50% { background-position: -50% 0; }
+  100% { background-position: 200% 0; }
 }
 
 .glass-input {

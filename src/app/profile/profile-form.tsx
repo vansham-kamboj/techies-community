@@ -130,12 +130,14 @@ export function ProfileForm({ initialData, sessionUser }: { initialData: any, se
       <div className="flex items-center justify-between py-6 rise" style={{ "--rise-delay": "100ms" } as any}>
         <div className="flex items-center gap-5">
           {sessionUser?.image && (
-            <img src={sessionUser.image} alt="Avatar" className="w-16 h-16 rounded-full shadow-[0_0_20px_rgba(94,210,156,0.2)] border border-white/10" />
+            <img src={sessionUser.image} alt="Avatar" className="w-16 h-16 rounded-full border border-white/10" />
           )}
           <div>
             <h2 className="text-3xl font-heading text-white tracking-normal">{name}</h2>
-            <div className="flex items-center gap-4 mt-1">
+            <div className="flex flex-wrap items-center gap-4 mt-1">
               <p className="text-white/50 font-display uppercase tracking-widest text-[10px]">ID: {initialData.techpassId}</p>
+              <div className="w-1 h-1 rounded-full bg-white/20" />
+              <p className="text-[#5ed29c] font-display uppercase tracking-widest text-[10px] font-bold">{initialData.communityPoints} Points</p>
               <div className="w-1 h-1 rounded-full bg-white/20" />
               <p className="text-white/50 font-display uppercase tracking-widest text-[10px]">Since {new Date(initialData.createdAt).toLocaleDateString()}</p>
             </div>
@@ -152,7 +154,7 @@ export function ProfileForm({ initialData, sessionUser }: { initialData: any, se
           <DialogContent className="glass-panel text-white sm:max-w-md p-6">
             <DialogTitle className="text-center text-[#5ed29c] font-semibold text-xl">Your TechPass QR</DialogTitle>
             <DialogDescription className="text-center text-white/50 font-display uppercase tracking-widest text-[11px] mt-2">Ready to be scanned</DialogDescription>
-            <div className="flex justify-center p-6 bg-white rounded-xl mx-auto my-6 shadow-[0_0_40px_rgba(255,255,255,0.1)]">
+            <div className="flex justify-center p-6 bg-white rounded-xl mx-auto my-6">
               <QRCodeSVG 
                 value={JSON.stringify(currentTechPassData)} 
                 size={250} 

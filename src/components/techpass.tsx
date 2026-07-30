@@ -185,7 +185,7 @@ export function TechPass() {
           }
         }
       } catch (err) {
-        console.error("Failed to fetch existing TechPass", err);
+        // Failed to fetch
       }
     }
     checkExisting();
@@ -292,8 +292,8 @@ export function TechPass() {
       link.href = dataUrl;
       link.click();
     } catch (err) {
-      console.error("Failed to generate image", err);
-    }
+      // Failed to generate image
+    } finally { }
   }
 
   async function downloadPdf() {
@@ -312,8 +312,8 @@ export function TechPass() {
         doc.save(`${name.replace(/\s+/g, "_")}_TechPass.pdf`);
       };
     } catch (err) {
-      console.error("Failed to generate PDF", err);
-    }
+      // Failed to generate PDF
+    } finally { }
   }
 
   function generateNewId() {

@@ -16,6 +16,7 @@ export const users = pgTable("user", {
   name: text("name"),
   email: text("email").notNull().unique(),
   emailVerified: timestamp("emailVerified", { mode: "date" }),
+  passwordHash: text("passwordHash"),
   image: text("image"),
 });
 
@@ -80,5 +81,153 @@ export const students = pgTable("student", {
   github: text("github"),
   whatsapp: text("whatsapp"),
   email: text("email"),
+  communityPoints: integer("communityPoints").notNull().default(0),
   createdAt: timestamp("createdAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const events = pgTable("event", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  seriesId: text("seriesId").references(() => eventSeries.id, { onDelete: "set null" }),
+  title: text("title").notNull(),
+  description: text("description"),
+  date: timestamp("date", { mode: "string" }).notNull(),
+  time: text("time").notNull(),
+  venue: text("venue"),
+  googleMapsUrl: text("googleMapsUrl"),
+  meetingLink: text("meetingLink"),
+  capacity: integer("capacity"),
+  registrationDeadline: timestamp("registrationDeadline", { mode: "string" }),
+  eventType: text("eventType").notNull().default("offline"),
+  visibility: text("visibility").notNull().default("public"),
+  status: text("status").notNull().default("draft"),
+  theme: text("theme").notNull().default("default"),
+  bannerUrl: text("bannerUrl"),
+  createdAt: timestamp("createdAt", { mode: "string" }).notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const eventRoles = pgTable("event_role", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  eventId: text("eventId").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  role: text("role").notNull().default("organizer"), // organizer, admin
+  createdAt: timestamp("createdAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const eventSpeakers = pgTable("event_speaker", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  eventId: text("eventId").notNull().references(() => events.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  role: text("role"),
+  bio: text("bio"),
+  imageUrl: text("imageUrl"),
+});
+
+export const eventRegistrations = pgTable("event_registration", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  eventId: text("eventId").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  techpassId: text("techpassId").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected, cancelled, waitlisted
+  waitlistPosition: integer("waitlistPosition"),
+  registeredAt: timestamp("registeredAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const eventAttendance = pgTable("event_attendance", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  registrationId: text("registrationId").notNull().references(() => eventRegistrations.id, { onDelete: "cascade" }),
+  checkedInAt: timestamp("checkedInAt", { mode: "string" }).notNull().defaultNow(),
+  checkedInBy: text("checkedInBy").references(() => users.id, { onDelete: "set null" }), // Organizer ID
+});
+
+export const userConnections = pgTable("user_connection", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  connectedUserId: text("connectedUserId").references(() => users.id, { onDelete: "cascade" }), // if the scanned user is on platform
+  connectedTechpassId: text("connectedTechpassId").notNull(), // always store techpass id just in case
+  source: text("source").notNull().default("manual_scan"), // manual_scan, event_attendance
+  createdAt: timestamp("createdAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const eventSeries = pgTable("event_series", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  description: text("description"),
+  bannerUrl: text("bannerUrl"),
+  startDate: timestamp("startDate", { mode: "string" }),
+  endDate: timestamp("endDate", { mode: "string" }),
+  status: text("status").notNull().default("draft"), // draft, published, completed
+  theme: text("theme").notNull().default("default"),
+  organizerId: text("organizerId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt", { mode: "string" }).notNull().defaultNow(),
+  updatedAt: timestamp("updatedAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const seriesRegistrations = pgTable("series_registration", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  seriesId: text("seriesId").notNull().references(() => eventSeries.id, { onDelete: "cascade" }),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  techpassId: text("techpassId").notNull(),
+  status: text("status").notNull().default("pending"), // pending, approved, rejected
+  registeredAt: timestamp("registeredAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const seriesCertificates = pgTable("series_certificate", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  seriesId: text("seriesId").notNull().references(() => eventSeries.id, { onDelete: "cascade" }),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  sessionsAttended: integer("sessionsAttended").notNull().default(0),
+  sessionsMissed: integer("sessionsMissed").notNull().default(0),
+  completionPercentage: integer("completionPercentage").notNull().default(0),
+  issuedAt: timestamp("issuedAt", { mode: "string" }),
+});
+
+export const eventFeedback = pgTable("event_feedback", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  eventId: text("eventId").notNull().references(() => events.id, { onDelete: "cascade" }),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  rating: integer("rating").notNull(),
+  comments: text("comments"),
+  submittedAt: timestamp("submittedAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const announcements = pgTable("announcement", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  eventId: text("eventId").references(() => events.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  postedBy: text("postedBy").notNull().references(() => users.id, { onDelete: "cascade" }),
+  createdAt: timestamp("createdAt", { mode: "string" }).notNull().defaultNow(),
+});
+
+export const userBadges = pgTable("user_badge", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("userId").notNull().references(() => users.id, { onDelete: "cascade" }),
+  badgeName: text("badgeName").notNull(),
+  awardedAt: timestamp("awardedAt", { mode: "string" }).notNull().defaultNow(),
 });

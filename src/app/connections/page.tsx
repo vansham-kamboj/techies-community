@@ -76,21 +76,50 @@ export default function ConnectionsHub() {
 
   useEffect(() => {
     setIsClient(true);
-    const saved = localStorage.getItem("techies_connections");
-    if (saved) {
-      try {
-        setConnections(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse connections");
-      }
-    }
+    fetchConnections();
   }, []);
 
-  useEffect(() => {
-    if (isClient) {
-      localStorage.setItem("techies_connections", JSON.stringify(connections));
+  const fetchConnections = async () => {
+    try {
+      const res = await fetch("/api/connections");
+      if (res.ok) {
+        const data = await res.json();
+        setConnections(data);
+
+        // Sync legacy localStorage if exists
+        const saved = localStorage.getItem("techies_connections");
+        if (saved) {
+          try {
+            const localConns: TechPassData[] = JSON.parse(saved);
+            const legacyIds = localConns.map(c => c.techpassId).filter(id => !id.startsWith("LEGACY-"));
+            if (legacyIds.length > 0) {
+              await fetch("/api/connections/sync", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ techpassIds: legacyIds })
+              });
+            }
+            // Clear legacy storage after sync attempt
+            localStorage.removeItem("techies_connections");
+            
+            // Re-fetch to get merged list
+            const finalRes = await fetch("/api/connections");
+            if (finalRes.ok) {
+              setConnections(await finalRes.json());
+            }
+          } catch (err) {
+            // Failed to sync
+          }
+        }
+      } else {
+        // Fallback for unauthenticated or errors
+        const saved = localStorage.getItem("techies_connections");
+        if (saved) setConnections(JSON.parse(saved));
+      }
+    } catch (e) {
+      setScanMessage({ type: 'error', text: "Failed to fetch network connections." });
     }
-  }, [connections, isClient]);
+  };
 
   const saveContact = (conn: TechPassData) => {
     const vcard = `BEGIN:VCARD\nVERSION:3.0\nFN:${conn.name}\nORG:${conn.organization || ''}\nTITLE:${conn.designation || ''}\nTEL;TYPE=CELL:${conn.whatsapp || ''}\nEMAIL:${conn.email || ''}\nEND:VCARD`;
@@ -114,7 +143,7 @@ export default function ConnectionsHub() {
     });
   };
 
-  const handleScanSuccess = React.useCallback((decodedText: string) => {
+  const handleScanSuccess = React.useCallback(async (decodedText: string) => {
     if (typeof navigator !== 'undefined' && navigator.vibrate) {
       navigator.vibrate([100, 50, 100]);
     }
@@ -145,6 +174,14 @@ export default function ConnectionsHub() {
       if (data && data.techpassId) {
         addConnection(data);
         setScanMessage({ type: 'success', text: `Scanned ${data.name || 'contact'} successfully!` });
+        
+        // Save to cloud
+        await fetch("/api/connections", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ techpassId: data.techpassId })
+        }).catch(() => {});
+
       } else {
         throw new Error("Invalid format");
       }
@@ -197,7 +234,7 @@ export default function ConnectionsHub() {
           }
         }
       } catch (err) {
-        console.error("Error initializing scanner:", err);
+        // Failed to start scanner
       }
     };
 
@@ -211,7 +248,7 @@ export default function ConnectionsHub() {
       if (html5QrCode && html5QrCode.isScanning) {
         html5QrCode.stop().then(() => {
           html5QrCode!.clear();
-        }).catch(e => console.error(e));
+        }).catch(e => { /* Ignore */ });
       }
     };
   }, [scannerOpen, selectedCameraId, handleScanSuccess]);

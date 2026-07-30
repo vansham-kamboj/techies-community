@@ -81,7 +81,6 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ sessionToken });
   } catch (error) {
-    console.error("POST /api/auth/mobile error:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
