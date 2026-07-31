@@ -3,8 +3,8 @@ import { getAuthenticatedUserId } from "@/lib/auth-helpers";
 import { RegistrationService } from "@/lib/services/registration.service";
 import { EventService } from "@/lib/services/event.service";
 import { db } from "@/lib/db";
-import { students } from "@/lib/db/schema";
-import { eq } from "drizzle-orm";
+import { students, eventAttendance } from "@/lib/db/schema";
+import { eq, inArray } from "drizzle-orm";
 
 export async function GET(req: Request, props: { params: Promise<{ eventId: string }> }) {
   try {
@@ -22,16 +22,27 @@ export async function GET(req: Request, props: { params: Promise<{ eventId: stri
 
     const registrations = await RegistrationService.getRegistrationsForEvent(params.eventId);
     
-    // Fetch user details for each registration (join mock)
-    // Drizzle relations would be better here, but let's just do a manual join for now or rely on the UI fetching it.
-    // Actually we need the student details (name, techpassId).
-    const studentProfiles = await db.select().from(students);
+    const registrantUserIds = registrations.map(r => r.userId);
+    const registrationIds = registrations.map(r => r.id);
+    
+    let studentProfiles: any[] = [];
+    let attendances: any[] = [];
+
+    if (registrantUserIds.length > 0) {
+      studentProfiles = await db.select().from(students).where(inArray(students.userId, registrantUserIds));
+    }
+    
+    if (registrationIds.length > 0) {
+      attendances = await db.select().from(eventAttendance).where(inArray(eventAttendance.registrationId, registrationIds));
+    }
     
     const enrichedRegistrations = registrations.map(reg => {
       const profile = studentProfiles.find(s => s.userId === reg.userId);
+      const isCheckedIn = attendances.some(a => a.registrationId === reg.id);
       return {
         ...reg,
-        student: profile || null
+        student: profile || null,
+        checkedIn: isCheckedIn
       };
     });
 

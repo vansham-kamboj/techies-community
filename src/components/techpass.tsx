@@ -110,22 +110,17 @@ const MAX_TAGS = 6;
 
 export function TechPass() {
   const uid = useId();
-  const [name, setName] = useState("Alex Vance");
-  const [role, setRole] = useState("AI & Systems Architect");
-  const [org, setOrg] = useState("Stanford University");
-  const [tags, setTags] = useState<string[]>([
-    "AI",
-    "Web Architecture",
-    "UI/UX",
-    "Startups",
-  ]);
+  const [name, setName] = useState("");
+  const [role, setRole] = useState("");
+  const [org, setOrg] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [draft, setDraft] = useState("");
-  const [instagram, setInstagram] = useState("https://instagram.com");
-  const [linkedin, setLinkedin] = useState("https://linkedin.com");
-  const [github, setGithub] = useState("https://github.com");
+  const [instagram, setInstagram] = useState("");
+  const [linkedin, setLinkedin] = useState("");
+  const [github, setGithub] = useState("");
   const [whatsappCode, setWhatsappCode] = useState("91");
   const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [email, setEmail] = useState("alex@vance.ai");
+  const [email, setEmail] = useState("");
   const [style, setStyle] = useState<StyleId>("silver");
   const [avatar, setAvatar] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
@@ -158,8 +153,8 @@ export function TechPass() {
       if (!session?.user) return;
       
       // Auto-fill defaults from session if empty
-      if (name === "Alex Vance" && session.user.name) setName(session.user.name);
-      if (email === "alex@vance.ai" && session.user.email) setEmail(session.user.email);
+      if (!name && session.user.name) setName(session.user.name);
+      if (!email && session.user.email) setEmail(session.user.email);
       if (!avatar && session.user.image) setAvatar(session.user.image);
 
       try {
@@ -226,9 +221,9 @@ export function TechPass() {
   };
 
   const techPassData = useMemo(() => {
-    const cleanIg = instagram.trim() === "https://instagram.com" ? "" : instagram.trim();
-    const cleanLi = linkedin.trim() === "https://linkedin.com" ? "" : linkedin.trim();
-    const cleanGh = github.trim() === "https://github.com" ? "" : github.trim();
+    const cleanIg = instagram.trim();
+    const cleanLi = linkedin.trim();
+    const cleanGh = github.trim();
 
     return {
       techpassId: passId,
@@ -398,12 +393,14 @@ export function TechPass() {
               id={`${uid}-name`}
               label="Full name"
               value={name}
+              placeholder="Alex Vance"
               onChange={setName}
             />
             <Field
               id={`${uid}-role`}
               label="Designation / role"
               value={role}
+              placeholder="AI & Systems Architect"
               onChange={setRole}
             />
           </div>
@@ -412,6 +409,7 @@ export function TechPass() {
             id={`${uid}-org`}
             label="College / company / incubator"
             value={org}
+            placeholder="Stanford University"
             onChange={setOrg}
           />
 
@@ -468,18 +466,21 @@ export function TechPass() {
               id={`${uid}-ig`}
               label="Instagram URL"
               value={instagram}
+              placeholder="https://instagram.com/..."
               onChange={setInstagram}
             />
             <Field
               id={`${uid}-li`}
               label="LinkedIn URL"
               value={linkedin}
+              placeholder="https://linkedin.com/in/..."
               onChange={setLinkedin}
             />
             <Field
               id={`${uid}-gh`}
               label="GitHub URL"
               value={github}
+              placeholder="https://github.com/..."
               onChange={setGithub}
             />
             <div className="tp-field" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
@@ -506,6 +507,7 @@ export function TechPass() {
             id={`${uid}-email`}
             label="Email address"
             value={email}
+            placeholder="alex@vance.ai"
             onChange={setEmail}
             type="email"
           />
@@ -591,12 +593,14 @@ export function Field({
   value,
   onChange,
   type = "text",
+  placeholder = "",
 }: {
   id: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
   type?: string;
+  placeholder?: string;
 }) {
   return (
     <div className="tp-field">
@@ -607,6 +611,7 @@ export function Field({
         id={id}
         type={type}
         value={value}
+        placeholder={placeholder}
         onChange={(e) => onChange(e.target.value)}
       />
     </div>

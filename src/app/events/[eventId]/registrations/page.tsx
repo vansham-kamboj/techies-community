@@ -53,13 +53,7 @@ export default function RegistrationsDashboard({ params }: { params: Promise<{ e
   }
 
   return (
-    <main className="min-h-screen pt-32 pb-24 bg-[--background]">
-      <div className="container mx-auto px-4 max-w-5xl">
-        <button onClick={() => router.push(`/events/${eventId}/dashboard`)} className="text-[#5ed29c] text-sm mb-8 hover:underline">
-          &larr; Back to Dashboard
-        </button>
-
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
+    <div className="pt-4">        <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-4">
           <div>
             <h1 className="font-heading text-4xl tracking-tight text-white mb-2">Event Registrations</h1>
             <p className="text-white/50">Manage attendees for this event.</p>
@@ -195,7 +189,6 @@ export default function RegistrationsDashboard({ params }: { params: Promise<{ e
             </div>
           </div>
         )}
-      </div>
-    </main>
+    </div>
   );
 }

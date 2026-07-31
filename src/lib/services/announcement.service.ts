@@ -1,6 +1,6 @@
 import { db } from "../db";
-import { announcements } from "../db/schema";
-import { eq, desc, isNull } from "drizzle-orm";
+import { announcements, eventRegistrations } from "../db/schema";
+import { eq, desc, isNull, inArray, or } from "drizzle-orm";
 
 export class AnnouncementService {
   /**
@@ -44,13 +44,24 @@ export class AnnouncementService {
 
   /**
    * Get all announcements (for a specific user's feed)
-   * This should probably combine global announcements + announcements for events the user is registered for
+   * Combines global announcements + announcements for events the user is registered for
    */
   static async getUserFeedAnnouncements(userId: string) {
-    // For now, let's just return all announcements (global + event specific).
-    // A more complex query could join on eventRegistrations to only show relevant ones.
+    const userRegs = await db.select({ eventId: eventRegistrations.eventId })
+      .from(eventRegistrations)
+      .where(eq(eventRegistrations.userId, userId));
+    
+    const eventIds = userRegs.map(r => r.eventId);
+
+    const conditions = [];
+    conditions.push(isNull(announcements.eventId)); // global
+    if (eventIds.length > 0) {
+      conditions.push(inArray(announcements.eventId, eventIds));
+    }
+
     return await db.select()
       .from(announcements)
+      .where(or(...conditions))
       .orderBy(desc(announcements.createdAt))
       .limit(20);
   }

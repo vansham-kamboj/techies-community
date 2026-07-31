@@ -1,6 +1,6 @@
 import { EventService } from "@/lib/services/event.service";
 import { SeriesService } from "@/lib/services/series.service";
-import { EventsHeader } from "@/components/events/events-header";
+
 import { EventsContent } from "@/components/events/events-content";
 import { SiteFooter } from "@/components/site-footer";
 import { getAuthenticatedUserId } from "@/lib/auth-helpers";
@@ -35,7 +35,7 @@ export default async function EventsPage() {
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
-      <EventsHeader showCreate={manageMode} />
+
       <main className="flex-1 bg-background text-foreground pt-28 pb-16 px-6 relative overflow-hidden">
         {/* Little gradient circle in bg */}
         <div className="absolute top-20 left-1/2 -translate-x-1/2 w-64 h-64 bg-primary rounded-full blur-[100px] opacity-20 pointer-events-none" />

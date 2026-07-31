@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { Users, Calendar, ArrowLeft, TrendingUp, Settings, ExternalLink, Check, X } from "lucide-react";
 import Link from "next/link";
-import { SiteHeader } from "@/components/site-header";
+
 
 export default function SeriesDashboardPage() {
   const { slug } = useParams() as { slug: string };
@@ -66,16 +66,7 @@ export default function SeriesDashboardPage() {
   const approvedRegs = registrations.filter(r => r.registration.status === 'approved');
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <SiteHeader />
-      
-      <main className="flex-1 bg-[--background] pt-28 pb-16 px-6">
-        <div className="space-y-8 max-w-6xl mx-auto">
-          <Link href="/dashboard/series" className="inline-flex items-center gap-2 text-white/40 hover:text-white transition-colors text-sm mb-2">
-            <ArrowLeft size={16} /> Back to Series List
-          </Link>
-
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <div className="pt-4 space-y-8">          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
             <div>
               <span className="font-display text-[11px] uppercase tracking-[0.24em] text-[#5ed29c] opacity-80 mb-3 block">Series Dashboard</span>
               <h1 className="text-3xl md:text-4xl font-medium tracking-tight text-white">
@@ -239,8 +230,6 @@ export default function SeriesDashboardPage() {
             </div>
           )}
 
-        </div>
-      </main>
     </div>
   );
 }

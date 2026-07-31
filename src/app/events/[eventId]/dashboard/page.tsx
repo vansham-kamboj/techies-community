@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Users, AlertCircle, QrCode } from "lucide-react";
 import Link from "next/link";
 import { CheckInScannerModal } from "@/components/events/check-in-scanner-modal";
-import { DashboardHeader } from "@/components/events/dashboard-header";
+
 
 export default function OrganizerDashboard({ params }: { params: Promise<{ eventId: string }> }) {
   const { eventId } = use(params);
@@ -60,7 +60,7 @@ export default function OrganizerDashboard({ params }: { params: Promise<{ event
 
   return (
     <>
-      <DashboardHeader onScan={() => setIsScannerOpen(true)} />
+
       <main className="min-h-screen pt-28 pb-16 px-6 bg-[--background] text-white">
       <div className="max-w-6xl mx-auto">
         {/* Breadcrumb */}

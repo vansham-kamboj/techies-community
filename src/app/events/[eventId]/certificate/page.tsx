@@ -45,14 +45,9 @@ export default async function CertificatePage({ params }: { params: Promise<{ ev
   const formattedEventDate = new Date(event.date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   return (
-    <main className="min-h-screen bg-[#0a0a0a] flex items-center justify-center py-20 px-4 print:p-0 print:bg-white print:min-h-0">
+    <div className="flex items-center justify-center pt-8 print:p-0 print:bg-white print:min-h-0">
       
       <div className="max-w-4xl w-full">
-        <div className="mb-8 flex items-center justify-between print:hidden">
-          <Link href={`/events/${eventId}`} className="inline-flex items-center gap-2 text-white/50 hover:text-white transition-colors text-sm">
-            <ArrowLeft size={16} /> Back to Event
-          </Link>
-        </div>
 
         <CertificateClient 
           studentName={profile.name}
@@ -62,6 +57,6 @@ export default async function CertificatePage({ params }: { params: Promise<{ ev
           attendanceId={attendance[0].id}
         />
       </div>
-    </main>
+    </div>
   );
 }

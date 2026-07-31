@@ -24,7 +24,7 @@ export function RegistrationButton({ eventId, isLoggedIn, hasTechpass, registrat
     }
 
     if (!hasTechpass) {
-      router.push(`/create`);
+      router.push(`/create?callbackUrl=/events/${eventId}`);
       return;
     }
 

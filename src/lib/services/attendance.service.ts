@@ -47,11 +47,15 @@ export class AttendanceService {
     return attendance[0];
   }
 
-  /**
-   * Get attendance for an event
-   */
   static async getEventAttendance(eventId: string) {
-    // A more complex join query would typically go here to get attendee details
-    return await db.select().from(eventAttendance); // placeholder
+    return await db.select({
+      id: eventAttendance.id,
+      registrationId: eventAttendance.registrationId,
+      checkedInAt: eventAttendance.checkedInAt,
+      checkedInBy: eventAttendance.checkedInBy
+    })
+    .from(eventAttendance)
+    .innerJoin(eventRegistrations, eq(eventAttendance.registrationId, eventRegistrations.id))
+    .where(eq(eventRegistrations.eventId, eventId));
   }
 }

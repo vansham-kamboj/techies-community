@@ -32,7 +32,7 @@ export function SeriesRegistrationButton({
   if (!hasTechpass) {
     return (
       <button 
-        onClick={() => router.push("/create")}
+        onClick={() => router.push(`/create?callbackUrl=/series/${slug}`)}
         className="inline-flex items-center justify-center rounded-xl bg-primary px-8 py-4 text-sm font-semibold text-primary-foreground hover:bg-primary/90 transition-all press"
       >
         Create TechPass to Register

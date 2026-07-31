@@ -7,8 +7,8 @@ import { seriesRegistrations, students } from "@/lib/db/schema";
 import { eq, and } from "drizzle-orm";
 import { getAuthenticatedUserId } from "@/lib/auth-helpers";
 import { SeriesRegistrationButton } from "@/components/series/series-registration-button";
-import { EventsHeader } from "@/components/events/events-header";
-import { SiteFooter } from "@/components/site-footer";
+
+
 
 export default async function SeriesPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
@@ -85,15 +85,8 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
   }
 
   return (
-    <div className="flex flex-col min-h-screen bg-background" style={themeStyles}>
-      <EventsHeader showCreate={isOrganizer} />
-      
-      <main className="flex-1 text-foreground pt-28 pb-20 px-6">
-        <div className="max-w-5xl mx-auto">
-          
-          <Link href="/events" className="inline-flex items-center gap-2 text-foreground/40 hover:text-foreground transition-colors mb-8 text-sm">
-            <ArrowLeft size={16} /> Back to Events
-          </Link>
+    <div style={themeStyles} className="relative transition-colors duration-500">
+      <div className="max-w-5xl mx-auto pt-4">
 
           {/* Hero Section */}
           <div className="flex flex-col md:flex-row gap-8 mb-16">
@@ -112,7 +105,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
                 {series.description || "Join this series to gain comprehensive knowledge across multiple curated sessions."}
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <div id="register" className="flex flex-col sm:flex-row gap-4 mb-8">
                 <SeriesRegistrationButton 
                   slug={series.slug} 
                   isLoggedIn={isLoggedIn} 
@@ -120,11 +113,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
                   isRegistered={isRegistered} 
                 />
                 
-                {isOrganizer && (
-                  <Link href={`/series/${series.slug}/dashboard`} className="press px-6 py-3 bg-foreground/5 hover:bg-foreground/10 text-foreground font-semibold rounded-[12px] transition-colors border border-border text-center">
-                    Manage Series
-                  </Link>
-                )}
+
               </div>
 
               <div className="flex items-center gap-6 text-sm text-foreground/40">
@@ -139,7 +128,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
           </div>
 
           {/* Sessions Timeline */}
-          <div>
+          <div id="events" className="scroll-mt-28">
             <h2 className="font-heading text-2xl text-foreground mb-8 border-b border-border pb-4">
               Series Schedule
             </h2>
@@ -187,10 +176,7 @@ export default async function SeriesPage({ params }: { params: Promise<{ slug: s
             </div>
           </div>
 
-        </div>
-      </main>
-      
-      <SiteFooter />
+      </div>
     </div>
   );
 }

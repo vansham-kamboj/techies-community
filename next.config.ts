@@ -10,6 +10,15 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 31536000,
   },
   transpilePackages: ['react-quill-new', 'quill', 'lodash-es'],
+  async redirects() {
+    return [
+      {
+        source: '/events/:eventId/dashboard',
+        destination: '/dashboard/events/:eventId',
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

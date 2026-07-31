@@ -1,11 +1,11 @@
-import { SiteHeader } from "@/components/site-header";
+
 import { SiteFooter } from "@/components/site-footer";
 import { TechPass } from "@/components/techpass";
 
 export default function CreateTechPass() {
   return (
     <div className="flex flex-col min-h-screen">
-      <SiteHeader />
+
       <main className="flex-1 bg-background pt-24 pb-16 relative">
         {/* Subtle background glows */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">

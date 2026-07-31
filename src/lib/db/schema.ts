@@ -5,6 +5,7 @@ import {
   primaryKey,
   integer,
   pgSequence,
+  unique,
 } from "drizzle-orm/pg-core";
 import type { AdapterAccountType } from "next-auth/adapters";
 import { sql } from "drizzle-orm";
@@ -139,7 +140,9 @@ export const eventRegistrations = pgTable("event_registration", {
   status: text("status").notNull().default("pending"), // pending, approved, rejected, cancelled, waitlisted
   waitlistPosition: integer("waitlistPosition"),
   registeredAt: timestamp("registeredAt", { mode: "string" }).notNull().defaultNow(),
-});
+}, (t) => [
+  unique("event_user_unique").on(t.eventId, t.userId)
+]);
 
 export const eventAttendance = pgTable("event_attendance", {
   id: text("id")
@@ -187,7 +190,9 @@ export const seriesRegistrations = pgTable("series_registration", {
   techpassId: text("techpassId").notNull(),
   status: text("status").notNull().default("pending"), // pending, approved, rejected
   registeredAt: timestamp("registeredAt", { mode: "string" }).notNull().defaultNow(),
-});
+}, (t) => [
+  unique("series_user_unique").on(t.seriesId, t.userId)
+]);
 
 export const seriesCertificates = pgTable("series_certificate", {
   id: text("id")

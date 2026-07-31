@@ -7,6 +7,7 @@ import { Event } from "@/lib/types/events";
 import { ThemeSelector } from "@/components/ui/theme-selector";
 import { DatePicker } from "@/components/ui/date-picker";
 import { TimePicker } from "@/components/ui/time-picker";
+import { useEffect } from "react";
 import dynamic from "next/dynamic";
 const LocationPicker = dynamic(
   () => import("@/components/ui/location-picker"),
@@ -39,7 +40,24 @@ export function EventForm({ initialData, isEdit = false }: EventFormProps) {
     status: initialData?.status || "draft",
     theme: initialData?.theme || "default",
     bannerUrl: initialData?.bannerUrl || "",
+    seriesId: initialData?.seriesId || "",
+    registrationDeadline: initialData?.registrationDeadline ? new Date(initialData.registrationDeadline).toISOString().split('T')[0] : "",
   });
+
+  const [seriesList, setSeriesList] = useState<{ id: string, title: string }[]>([]);
+  const [speakers, setSpeakers] = useState<{ name: string, role: string, bio: string, imageUrl: string, id?: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/series").then(res => res.json()).then(data => {
+       if (Array.isArray(data)) setSeriesList(data);
+    }).catch(() => {});
+    
+    if (isEdit && initialData?.id) {
+       fetch(`/api/events/${initialData.id}/speakers`).then(res => res.json()).then(data => {
+          if (Array.isArray(data)) setSpeakers(data);
+       }).catch(() => {});
+    }
+  }, [isEdit, initialData?.id]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -54,15 +72,32 @@ export function EventForm({ initialData, isEdit = false }: EventFormProps) {
       const url = isEdit ? `/api/events/${initialData?.id}` : "/api/events";
       const method = isEdit ? "PATCH" : "POST";
 
+      const payload = {
+        ...formData,
+        seriesId: formData.seriesId || null,
+        registrationDeadline: formData.registrationDeadline || null,
+      };
+
       const res = await fetch(url, {
         method,
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
         const errorData = await res.json();
         throw new Error(errorData.error || "Failed to save event");
+      }
+
+      const resData = await res.json();
+      const eventId = isEdit ? initialData?.id : resData.event?.id;
+
+      if (eventId) {
+        await fetch(`/api/events/${eventId}/speakers`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ speakers }),
+        });
       }
 
       router.push("/events");
@@ -127,6 +162,16 @@ export function EventForm({ initialData, isEdit = false }: EventFormProps) {
             onChange={(url) => setFormData({ ...formData, bannerUrl: url })}
           />
         </div>
+        
+        <div>
+          <label className="block font-display text-[11px] uppercase tracking-[0.2em] opacity-50 mb-2">Event Series</label>
+          <select name="seriesId" value={formData.seriesId} onChange={handleChange} className={selectClasses}>
+            <option value="" className="bg-black">None (Standalone Event)</option>
+            {seriesList.map(s => (
+              <option key={s.id} value={s.id} className="bg-black">{s.title}</option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {/* Date & Location */}
@@ -182,6 +227,14 @@ export function EventForm({ initialData, isEdit = false }: EventFormProps) {
             onGoogleMapsUrlChange={(v) => setFormData({ ...formData, googleMapsUrl: v })}
           />
         )}
+        
+        <div className="mt-5">
+          <label className="block font-display text-[11px] uppercase tracking-[0.2em] opacity-50 mb-2">Registration Deadline (Optional)</label>
+          <DatePicker
+            value={formData.registrationDeadline}
+            onChange={(v) => setFormData({ ...formData, registrationDeadline: v })}
+          />
+        </div>
       </div>
 
       {/* Settings */}
@@ -233,6 +286,103 @@ export function EventForm({ initialData, isEdit = false }: EventFormProps) {
             value={formData.theme} 
             onChange={(v) => setFormData({ ...formData, theme: v })} 
           />
+        </div>
+      </div>
+
+      {/* Speakers */}
+      <div className="py-8 border-t border-white/10 space-y-5">
+        <div className="mb-2 flex items-center justify-between">
+          <div>
+            <h3 className="text-2xl font-medium text-white mb-1">Speakers</h3>
+            <p className="text-white/40 text-[13px]">Add speakers, panelists, or hosts.</p>
+          </div>
+          <button 
+            type="button" 
+            onClick={() => setSpeakers([...speakers, { name: "", role: "", bio: "", imageUrl: "" }])}
+            className="press px-4 py-2 rounded-xl bg-white/5 text-white hover:bg-white/10 text-sm font-medium transition-colors"
+          >
+            Add Speaker
+          </button>
+        </div>
+        
+        <div className="space-y-6">
+          {speakers.map((speaker, index) => (
+            <div key={index} className="p-5 rounded-2xl border border-white/10 bg-white/[0.02] relative">
+              <button 
+                type="button" 
+                onClick={() => setSpeakers(speakers.filter((_, i) => i !== index))}
+                className="absolute top-4 right-4 text-white/40 hover:text-red-400 transition-colors p-2"
+                aria-label="Remove speaker"
+              >
+                <Trash2 size={16} />
+              </button>
+              
+              <div className="grid grid-cols-1 md:grid-cols-[120px_1fr] gap-6">
+                <div>
+                  <label className="block font-display text-[11px] uppercase tracking-[0.2em] opacity-50 mb-2">Photo</label>
+                  <ImageUpload
+                    value={speaker.imageUrl}
+                    onChange={(url) => {
+                      const newSpeakers = [...speakers];
+                      newSpeakers[index].imageUrl = url;
+                      setSpeakers(newSpeakers);
+                    }}
+                  />
+                </div>
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block font-display text-[11px] uppercase tracking-[0.2em] opacity-50 mb-2">Name *</label>
+                      <input 
+                        required 
+                        type="text" 
+                        value={speaker.name} 
+                        onChange={(e) => {
+                          const newSpeakers = [...speakers];
+                          newSpeakers[index].name = e.target.value;
+                          setSpeakers(newSpeakers);
+                        }} 
+                        className={inputClasses} 
+                        placeholder="Jane Doe" 
+                      />
+                    </div>
+                    <div>
+                      <label className="block font-display text-[11px] uppercase tracking-[0.2em] opacity-50 mb-2">Role/Company</label>
+                      <input 
+                        type="text" 
+                        value={speaker.role} 
+                        onChange={(e) => {
+                          const newSpeakers = [...speakers];
+                          newSpeakers[index].role = e.target.value;
+                          setSpeakers(newSpeakers);
+                        }} 
+                        className={inputClasses} 
+                        placeholder="CTO @ TechCorp" 
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block font-display text-[11px] uppercase tracking-[0.2em] opacity-50 mb-2">Bio</label>
+                    <textarea 
+                      value={speaker.bio} 
+                      onChange={(e) => {
+                        const newSpeakers = [...speakers];
+                        newSpeakers[index].bio = e.target.value;
+                        setSpeakers(newSpeakers);
+                      }} 
+                      className={`${inputClasses} min-h-[80px] resize-y`} 
+                      placeholder="A brief introduction..." 
+                    />
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+          {speakers.length === 0 && (
+            <div className="text-center py-8 text-white/30 border border-dashed border-white/10 rounded-2xl text-sm">
+              No speakers added yet
+            </div>
+          )}
         </div>
       </div>
 

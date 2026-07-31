@@ -20,6 +20,7 @@ export interface Event {
   visibility: EventVisibility | string;
   status: EventStatus | string;
   bannerUrl: string | null;
+  seriesId?: string | null;
   theme?: string;
   createdAt: string;
   updatedAt: string;

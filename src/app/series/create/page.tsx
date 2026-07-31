@@ -3,7 +3,7 @@ import { getAuthenticatedUserId } from "@/lib/auth-helpers";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { EventsHeader } from "@/components/events/events-header";
+
 
 export default async function CreateSeriesPage() {
   const userId = await getAuthenticatedUserId();
@@ -14,7 +14,7 @@ export default async function CreateSeriesPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <EventsHeader showCreate={false} />
+
       <main className="flex-1 pt-32 pb-24 bg-[--background]">
         <div className="container mx-auto px-4 max-w-3xl">
         <Link href="/dashboard" className="inline-flex items-center gap-2 text-white/50 hover:text-white transition-colors mb-8 text-sm">

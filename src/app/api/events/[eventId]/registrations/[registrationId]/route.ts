@@ -22,7 +22,7 @@ export async function PATCH(req: Request, props: { params: Promise<{ eventId: st
       return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
 
-    const updated = await RegistrationService.updateRegistrationStatus(params.registrationId, body.status);
+    const updated = await RegistrationService.updateRegistrationStatus(params.registrationId, body.status, params.eventId);
 
     return NextResponse.json({ success: true });
   } catch (error) {

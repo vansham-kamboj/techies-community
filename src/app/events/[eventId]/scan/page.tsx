@@ -22,7 +22,7 @@ export default function EventScannerPage({ params }: { params: Promise<{ eventId
         if (res.ok) {
           const data = await res.json();
           // Filter out only approved since they are the ones eligible for check-in
-          setRegistrations(data.filter((r: any) => r.status === 'approved' || r.status === 'checked_in'));
+          setRegistrations(data.filter((r: any) => r.status === 'approved' || r.checkedIn));
         }
       } catch (err) {
         console.error("Failed to load registrations for manual search");
@@ -88,13 +88,7 @@ export default function EventScannerPage({ params }: { params: Promise<{ eventId
   };
 
   return (
-    <main className="min-h-screen pt-32 pb-24 bg-[--background]">
-      <div className="container mx-auto px-4 max-w-lg">
-        <Link href={`/events/${eventId}/dashboard`} className="inline-flex items-center gap-2 text-white/50 hover:text-white transition-colors mb-8 text-sm">
-          <ArrowLeft size={16} /> Back to Dashboard
-        </Link>
-
-        <div className="text-center mb-8">
+    <div className="pt-4 max-w-lg mx-auto">        <div className="text-center mb-8">
           <h1 className="font-heading text-3xl tracking-tight text-white mb-2">Check-In Scanner</h1>
           <p className="text-white/50">Point camera at attendee's TechPass QR code</p>
         </div>
@@ -163,7 +157,7 @@ export default function EventScannerPage({ params }: { params: Promise<{ eventId
                         <p className="text-xs text-white/40 font-mono">{reg.techpassId}</p>
                       </div>
                     </div>
-                    {reg.status === 'checked_in' ? (
+                    {reg.checkedIn ? (
                       <span className="text-xs text-blue-400 font-medium px-2 py-1 bg-blue-500/10 rounded-md border border-blue-500/20">Checked In</span>
                     ) : (
                       <button 
@@ -183,7 +177,6 @@ export default function EventScannerPage({ params }: { params: Promise<{ eventId
           )}
         </div>
 
-      </div>
-    </main>
+    </div>
   );
 }

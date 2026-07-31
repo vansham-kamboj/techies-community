@@ -7,8 +7,8 @@ import { EventService } from "@/lib/services/event.service";
 import { SeriesService } from "@/lib/services/series.service";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { SiteHeader } from "@/components/site-header";
-import { SiteFooter } from "@/components/site-footer";
+
+
 import { Calendar, Clock, MapPin, Users, Layers, ArrowRight, QrCode } from "lucide-react";
 
 export default async function EventDetailsPage({ params }: { params: Promise<{ eventId: string }> }) {
@@ -97,24 +97,12 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ e
       "--primary": themeColor
     } as React.CSSProperties;
   }
+  const showMeetingLink = !!(event.meetingLink && (isOrganizer || registrationStatus === 'approved' || registrationStatus === 'checked_in'));
+
 
   return (
-    <div className="flex flex-col min-h-screen" style={themeStyles}>
-      <SiteHeader />
-      <main className="flex-1 bg-background text-foreground pt-28 pb-16 px-6 relative transition-colors duration-500">
-        <div className="max-w-4xl mx-auto">
-          {/* Breadcrumb + Organizer Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 rise">
-            <Link href="/events" className="text-foreground/50 hover:text-foreground transition-colors text-sm">
-              ← Back to Events
-            </Link>
-            {isOrganizer && (
-              <Link href={`/events/${eventId}/dashboard`} className="press btn-primary text-sm">
-                Open Dashboard
-              </Link>
-            )}
-          </div>
-
+    <div style={themeStyles} className="relative transition-colors duration-500">
+      <div className="max-w-4xl mx-auto pt-4">
           {/* Event Hero — 1:1 Image + Info */}
           <div className="flex flex-col md:flex-row gap-8 mb-12 rise" style={{ "--rise-delay": "100ms" } as any}>
             {/* 1:1 Image */}
@@ -263,7 +251,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ e
             </div>
           </div>
         </div>
-      </main>
+
 
       {/* Mobile Fixed Action Bar */}
       <div className="md:hidden fixed bottom-6 right-6 z-50 flex flex-col gap-3 items-end">
@@ -284,7 +272,7 @@ export default async function EventDetailsPage({ params }: { params: Promise<{ e
         )}
       </div>
 
-      <SiteFooter />
+
       
       <style dangerouslySetInnerHTML={{__html: `
         .rich-text-content p { margin-bottom: 1em; }

@@ -5,7 +5,7 @@ import { Html5Qrcode } from "html5-qrcode";
 import jsQR from "jsqr";
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
-import { SiteHeader } from "../../components/site-header";
+
 import { SiteFooter } from "../../components/site-footer";
 import {
   Camera,
@@ -435,7 +435,7 @@ export default function ConnectionsHub() {
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-white relative flex flex-col">
-      <SiteHeader />
+
 
       {/* Ambient background glows */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">

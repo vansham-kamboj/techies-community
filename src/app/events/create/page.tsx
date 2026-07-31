@@ -1,7 +1,7 @@
 import { EventForm } from "@/components/events/event-form";
 import { getAuthenticatedUserId } from "@/lib/auth-helpers";
 import { redirect } from "next/navigation";
-import { SiteHeader } from "@/components/site-header";
+
 import { SiteFooter } from "@/components/site-footer";
 import Link from "next/link";
 
@@ -14,7 +14,7 @@ export default async function CreateEventPage() {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <SiteHeader />
+
       <main className="flex-1 bg-[--background] text-white pt-28 pb-16 px-6">
         <div className="max-w-3xl mx-auto">
           <Link href="/events" className="text-white/50 hover:text-white transition-colors text-sm rise">

@@ -88,6 +88,10 @@ export class ConnectionService {
     const targetStudent = await db.select().from(students).where(eq(students.techpassId, targetTechpassId));
     const targetUserId = targetStudent.length > 0 ? targetStudent[0].userId : null;
 
+    if (targetUserId === userId) {
+      throw new Error("You cannot connect with yourself.");
+    }
+
     const newConnection = await db.insert(userConnections).values({
       userId,
       connectedUserId: targetUserId,

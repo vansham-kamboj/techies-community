@@ -22,7 +22,7 @@ export class RegistrationService {
     const currentRegistrations = await db.select().from(eventRegistrations)
       .where(and(
         eq(eventRegistrations.eventId, eventId),
-        sql`${eventRegistrations.status} IN ('pending', 'approved')`
+        eq(eventRegistrations.status, 'approved')
       ));
 
     let status = "pending";
@@ -53,9 +53,10 @@ export class RegistrationService {
   /**
    * Update registration status (Approve / Reject)
    */
-  static async updateRegistrationStatus(registrationId: string, status: string) {
+  static async updateRegistrationStatus(registrationId: string, status: string, eventId?: string) {
     const [existing] = await db.select().from(eventRegistrations).where(eq(eventRegistrations.id, registrationId));
     if (!existing) throw new Error("Registration not found");
+    if (eventId && existing.eventId !== eventId) throw new Error("Registration does not belong to this event");
 
     const updated = await db.update(eventRegistrations)
       .set({ status, waitlistPosition: null })
